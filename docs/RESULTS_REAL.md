@@ -140,9 +140,15 @@ The intervals redraw whole chargers (1,000 times), because weeks of the same cha
 
 ## Limits
 - The label is the operator's stop reason, not an engineer's finding. Two Jiaxing causes may be the car's side; the stricter table drops them.
-- Some failures booked to the charger may depend on the car. Practice data shared with another project suggests that a few Jiaxing causes follow the
-  customer account from charger to charger. That is not confirmed yet. One account seldom makes a week "failing": in the 773 practice weeks a
-  median of 8 accounts had failures, one account had over half of them in 44, and 675 stay failing if an account counts once a day.
+- **Some failures booked to a Jiaxing charger follow the customer account.** Another project tested this once on records from August 2021 on,
+  with a plan written first. Among failed sessions, an account's earlier failures at other chargers help to tell "BMS failure" (the car's
+  battery system) from other causes: within-charger AUC 0.753, against 0.551 for a control that uses other accounts' failures at the same past
+  chargers (gain 0.201, p < 0.001, 52 chargers; the interval by account also lies above zero). Counting only failures at other sites, the gain is
+  smaller (0.110). The other seven causes tested point the same way, but causes compete for the same failures, so those figures partly move
+  together and are not separate proof. This does not prove a fault in the car: an account can be a fleet, or a way of using the
+  charger. No score above changes, and the stricter table already leaves "BMS failure" out.
+- One account seldom makes a week "failing". In the 773 failing practice weeks a median of 8 accounts had failures, one account had over half
+  of them in 44, and 675 stay failing if an account counts once a day.
 - In Jiaxing 2,960 of 3,889 weeks were neither clearly failing nor clean, and were left out (Jeju: 902 of 4,042). Real use would meet them.
 - Healthy weeks here had no abnormal ending at all, so they are cleaner than an average good week.
 - In Jeju, failing weeks are rare. About two of three alarms from the rule were wrong (31% right). The best trained model there reached 52%.
