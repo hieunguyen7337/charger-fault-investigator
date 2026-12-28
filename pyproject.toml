@@ -7,6 +7,7 @@ dependencies = ["ocpp==2.2.0", "mcp==2.4.1", "websockets>=13"]
 
 [dependency-groups]
 dev = ["pytest>=8", "pytest-xdist>=3"]
+ml = ["scikit-learn==1.10.0", "numpy==2.5.5"]
 
 [build-system]
 requires = ["hatchling"]

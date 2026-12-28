@@ -1,0 +1,83 @@
+import json
+import sys
+
+import pytest
+from test_real import fleet, group, rec
+
+from cfi.real import compare, oneshot
+from cfi.real.features import History, shape, week_features
+from cfi.real.weeks import weeks
+
+
+def failing_week():
+    return next(w for w in weeks("x", fleet()) if w.post == "a")
+
+
+def test_shape_counts_dead_sessions_streaks_and_retries():
+    s = shape(tuple([rec("a", 0, 1.0, 0.0), rec("a", 0.1, 1.0, 0.0), rec("a", 5), rec("a", 6)]))
+    assert (s["dead"], s["streak"], s["retries"]) == (0.5, 2, 0.25)  # the second dead session has no quick follow-up
+    assert s["kw"] == 30.0  # 15 kWh in 30 minutes
+
+
+def test_features_never_change_with_the_operators_reason():
+    good = {w.post: week_features(w) for w in weeks("x", fleet())}
+    hidden = {w.post: week_features(w) for w in weeks("x", [r.__class__(**{**r.__dict__, "outcome": "ok", "reason": "?"}) for r in fleet()])}
+    assert good == hidden
+
+
+def test_history_reads_only_earlier_weeks():
+    week = failing_week()
+    this_and_later = History([*fleet(), *(rec("a", 7 * 24 + i, 1.0, 0.0) for i in range(5))])
+    assert this_and_later.features(week) == {"past_sessions": 0.0, "past_dead": -1.0, "last_week_dead": -1.0}
+    before = History([rec("a", -24, 1.0, 0.0), rec("a", -20)])
+    assert before.features(week)["last_week_dead"] == 0.5
+
+
+def test_the_question_text_hides_reason_label_and_names():
+    text = oneshot.text(failing_week())
+    assert "secret reason" not in text and "2021" not in text and "score" not in text
+    assert text.count("\nMon ") == 20
+    assert "one in ten was under" not in text and "one in ten was under" in oneshot.text(failing_week(), informed=True)
+    assert "at 0.70" in oneshot.text(failing_week(), 0.7)
+
+
+def test_reply_parsing_takes_the_last_valid_answer():
+    assert oneshot.parse('{"cause": "no_fault"} then {"cause": "charger_fault", "confidence": 0.7}')["cause"] == "charger_fault"
+    assert oneshot.parse('{"cause": "aliens"}') is None and oneshot.parse("no idea") is None
+
+
+def test_a_failed_call_is_counted_and_a_bad_reply_is_not_an_answer(tmp_path):
+    broken = [sys.executable, "-c", "print('not json')"]
+    assert oneshot.ask(broken, "q", tmp_path) == "error" and oneshot.ask(broken, "q", tmp_path) == "error"
+    assert json.loads((tmp_path / "result.json").read_text())["attempts"] == 2
+    vague = [sys.executable, "-c", "print('{\"result\": \"maybe\"}')"]
+    assert oneshot.ask(vague, "q", tmp_path) == "no_answer" and not (tmp_path / "diagnosis.json").exists()
+
+
+def test_gate_and_vote():
+    assert compare.gate(0.95, "no_fault") == "charger_fault" and compare.gate(0.1, "charger_fault") == "no_fault"
+    assert compare.gate(0.6, "no_fault") == "no_fault" and compare.gate(0.2, "missing") == "missing"
+    assert compare.vote("charger_fault", "no_fault", "charger_fault") == "charger_fault"
+    assert compare.vote("charger_fault", "no_fault", "missing") == "insufficient_evidence"
+
+
+def test_holm_and_auc():
+    assert compare.holm({"a": 0.01, "b": 0.04, "c": 0.03}) == pytest.approx({"a": 0.03, "c": 0.06, "b": 0.06})
+    assert compare.auc([0.9, 0.5], [0.5, 0.1]) == 0.875 and compare.auc([], [0.1]) is None
+
+
+def test_strict_label_drops_causes_that_may_be_the_cars():
+    bad = tuple(rec("a", i, 1.0, 0.0, "charger", "BMS failure") for i in range(4))
+    assert compare.strict_label((*bad, *group("a")[4:])) is None
+    assert compare.strict_label(tuple(group("a", 4))) == "charger_fault"
+
+
+def test_trained_models_learn_a_plain_pattern_and_weigh_cells_equally():
+    ml = pytest.importorskip("cfi.real.ml", reason="needs the ml dependency group")
+    ws = [w for k in range(8) for w in weeks("jeju", [r.__class__(**{**r.__dict__, "post": f"{r.post}{k}"}) for r in fleet()])]
+    w = ml.weights(ws)
+    assert sum(w[[x.label == "charger_fault" for x in ws]]) == pytest.approx(sum(w) / 2)
+    plain = [week_features(x) for x in ws]
+    x = ml.matrix(ws, plain, {"jeju": History([])}, True)
+    p = ml.fit("logistic", ws, x).predict_proba(x)[:, 1]
+    assert min(v for v, q in zip(p, ws) if q.label == "charger_fault") > max(v for v, q in zip(p, ws) if q.label == "no_fault")

@@ -182,6 +182,7 @@ def main() -> None:
     parser.add_argument("--model", default="claude-sonnet-5-6")
     parser.add_argument("--jobs", type=int, default=3)
     parser.add_argument("--limit", type=int)
+    parser.add_argument("--repeat", type=int, default=1, help="2 or 3 for the consistency runs, kept in their own folders")
     parser.add_argument("--retry-errors", action="store_true")
     parser.add_argument("--keep-config", action="store_true")
     args = parser.parse_args()
@@ -190,7 +191,8 @@ def main() -> None:
     elif args.command == "agent":
         for name in (args.set,) if args.set else SETS:
             on_epfl = name == "epfl"
-            run_split(folder(name, args.split), run_dir("agent", name, args.split), DEFAULT_COMMAND, args.jobs, args.limit,
+            who = "agent" if args.repeat == 1 else f"agent-{args.repeat}"
+            run_split(folder(name, args.split), run_dir(who, name, args.split), DEFAULT_COMMAND, args.jobs, args.limit,
                       model=args.model, retry_errors=args.retry_errors, keep_config=args.keep_config,
                       prompt=PROMPTS["epfl" if on_epfl else "sessions"], labels=EPFL_LABELS if on_epfl else LABELS)
     else:
