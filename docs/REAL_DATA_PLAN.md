@@ -62,3 +62,12 @@ Each source was checked against itself on dev (`python -m cfi.real.quality`). Th
 - The `list_sessions` description names its page limit, after 14 refused calls.
 - Practice answers after these changes: EPFL agent 27/27, rule 20/27. Jeju and Jiaxing, 12 each, before the page limit change:
   agent and rule both 9/12 and 10/12. These are not results.
+
+## Addendum, written while the test was running and before any answer or score was read
+A second session that reviews this data pointed out that the Jiaxing paper files "BMS failure" and "Faulty charging connection"
+under charger-side faults, while `taxonomy/source_codes.csv` says the first is the car's battery system and the second could be the
+car or the driver. The run, its cases and the primary measure stay as they are. One extra figure is added, marked as secondary:
+- In Jiaxing, those two causes no longer count as charger faults. They count as neither, like the other faults on the car's side.
+- A `charger_fault` case that then falls under 20 percent or under 3 sessions is dropped, because its label is no longer clear.
+  Healthy cases do not change: they have no fault of any kind.
+- Same answers, no reruns: rule and agent on the cases left, with the paired test, and the rule on all charger-weeks relabelled.
