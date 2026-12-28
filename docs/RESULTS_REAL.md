@@ -144,9 +144,10 @@ The intervals redraw whole chargers (1,000 times), because weeks of the same cha
   with a plan written first. Among failed sessions, an account's earlier failures at other chargers help to tell "BMS failure" (the car's
   battery system) from other causes: within-charger AUC 0.753, against 0.551 for a control that uses other accounts' failures at the same past
   chargers (gain 0.201, p < 0.001, 52 chargers; the interval by account also lies above zero). Counting only failures at other sites, the gain is
-  smaller (0.110). The other seven causes tested point the same way, but causes compete for the same failures, so those figures partly move
-  together and are not separate proof. This does not prove a fault in the car: an account can be a fleet, or a way of using the
-  charger. No score above changes, and the stricter table already leaves "BMS failure" out.
+  smaller (0.110). The other seven causes tested point the same way. Causes compete for the same failures,
+  so those are not seven separate proofs, but on practice records they still do so with "BMS failure" left out altogether. All 52 chargers
+  had earlier records in the practice data, so this too is a test of later dates, not of new chargers. It does not prove a fault in the car:
+  an account can be a fleet, or a way of using the charger. No score above changes, and the stricter table already leaves "BMS failure" out.
 - One account seldom makes a week "failing". In the 773 failing practice weeks a median of 8 accounts had failures, one account had over half
   of them in 44, and 675 stay failing if an account counts once a day.
 - In Jiaxing 2,960 of 3,889 weeks were neither clearly failing nor clean, and were left out (Jeju: 902 of 4,042). Real use would meet them.
