@@ -115,7 +115,7 @@ def stop_tree(process: subprocess.Popen) -> None:
 
 
 def run_case(db: Path, out: Path, command: list[str], timeout: float, max_turns: int, model: str | None,
-             keep_config: bool = False) -> dict[str, Any]:
+             keep_config: bool = False, prompt: str = PROMPT, labels: tuple[str, ...] = CAUSES) -> dict[str, Any]:
     if out.exists():
         shutil.rmtree(out)  # left over from an interrupted or retried run
     out.mkdir(parents=True)
@@ -133,7 +133,8 @@ def run_case(db: Path, out: Path, command: list[str], timeout: float, max_turns:
             (tmp / "config").mkdir()
         config.write_text(json.dumps({"mcpServers": {"cfi": {
             "command": sys.executable,
-            "args": ["-m", "cfi.mcp", "--db", str(case), "--out", str(diagnosis)],
+            "args": ["-m", "cfi.mcp", "--db", str(case), "--out", str(diagnosis),
+                     "--labels", ",".join(labels)],
             "env": {"PYTHONPATH": str(REPO)},
         }}}), encoding="utf-8")
         values = {"{mcp_config}": str(config), "{max_turns}": str(max_turns)}
@@ -155,7 +156,7 @@ def run_case(db: Path, out: Path, command: list[str], timeout: float, max_turns:
                 stderr_file.write(str(exc).encode())
             else:
                 try:
-                    process.communicate(PROMPT.encode(), timeout=timeout)
+                    process.communicate(prompt.encode(), timeout=timeout)
                     code = process.returncode
                 except subprocess.TimeoutExpired:
                     stop_tree(process)
@@ -181,7 +182,8 @@ def run_case(db: Path, out: Path, command: list[str], timeout: float, max_turns:
 
 def run_split(cases_dir: Path, run_dir: Path, command: list[str] = DEFAULT_COMMAND, jobs: int = 1,
               limit: int | None = None, timeout: float = 900, max_turns: int = 40, model: str | None = None,
-              retry_errors: bool = False, keep_config: bool = False) -> list[dict[str, Any]]:
+              retry_errors: bool = False, keep_config: bool = False, prompt: str = PROMPT,
+              labels: tuple[str, ...] = CAUSES) -> list[dict[str, Any]]:
     """Runs the cases without a saved result. `limit` counts cases of the split, finished ones included."""
     todo = []
     for db in case_paths(cases_dir, limit):
@@ -191,7 +193,8 @@ def run_split(cases_dir: Path, run_dir: Path, command: list[str] = DEFAULT_COMMA
 
     def one(db: Path) -> dict[str, Any]:
         try:
-            result = run_case(db, run_dir / db.stem, command, timeout, max_turns, model, keep_config)
+            result = run_case(db, run_dir / db.stem, command, timeout, max_turns, model, keep_config,
+                              prompt, labels)
         except Exception as exc:  # one broken case must not stop the others
             result = {"case_id": db.stem, "status": "error", "detail": f"{type(exc).__name__}: {exc}"}
             (run_dir / db.stem).mkdir(parents=True, exist_ok=True)

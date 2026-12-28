@@ -47,9 +47,10 @@ def _session_line(s: Any) -> str:
 
 
 class Toolbox:
-    def __init__(self, db_path: Path, out_path: Path) -> None:
+    def __init__(self, db_path: Path, out_path: Path, labels: tuple[str, ...] = CAUSES) -> None:
         self.db = CaseDB(db_path)
         self.out = Path(out_path)
+        self.labels = labels
         self.peers_compared: set[str] = set()
         self._lock = threading.Lock()
 
@@ -437,7 +438,7 @@ class Toolbox:
         )
 
     def submit_diagnosis(self, cause: str, confidence: float, evidence_message_ids: list[int], reasoning: str) -> str:
-        allowed = (*CAUSES, INSUFFICIENT)
+        allowed = (*self.labels, INSUFFICIENT)
         if cause not in allowed:
             raise ToolError(f"unknown cause; use one of: {', '.join(allowed)}")
         if not 0.0 <= confidence <= 1.0:
