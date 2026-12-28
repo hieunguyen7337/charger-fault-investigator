@@ -81,3 +81,11 @@ def test_trained_models_learn_a_plain_pattern_and_weigh_cells_equally():
     x = ml.matrix(ws, plain, {"jeju": History([])}, True)
     p = ml.fit("logistic", ws, x).predict_proba(x)[:, 1]
     assert min(v for v, q in zip(p, ws) if q.label == "charger_fault") > max(v for v, q in zip(p, ws) if q.label == "no_fault")
+
+
+def test_give_away_check_sees_a_separating_number_and_not_noise():
+    from cfi.real import leaks
+    good = leaks.cut([5.0, 6.0], [1.0, 2.0])
+    assert good == (5.0, True) and leaks.balanced([5.5, 9.0], [0.0, 4.0], good) == 1.0
+    assert leaks.cut([1.0], [5.0])[1] is False  # lower means failing
+    assert leaks.balanced([1.0, 9.0], [1.0, 9.0], good) == 0.5

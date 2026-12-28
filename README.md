@@ -46,7 +46,7 @@ then be visible to the agent.
 | Wilson 95% interval | 77.9 to 93.7 | 72.6 to 90.4 | 4.2 to 18.4 |
 | real faults missed | 4/48 | 8/48 | 48/48 |
 | needless truck rolls | 0/18 | 0/18 | 0/18 |
-| cited messages in the right station and time | 92.8% | 71.7% | cites none |
+| cited messages in the right station and time | 92.8% | 100% (corrected, see details) | cites none |
 
 **There is no clear difference between the agent and the rules** (exact McNemar test on the same cases, p = 0.61: the agent alone
 was right on 9, the rules alone on 6).

@@ -91,3 +91,6 @@ At the average of the three runs (0.151 USD, about 131k tokens, of which 101k ar
 | both | 154 | 20M | 23 |
 
 At 3 jobs, about 25 minutes. Three cases are a thin base, so treat this as an order of size.
+
+Correction, 28 December 2026: the evidence shares above count a message cited several times as several citations, only one of
+which could be right. They are too low. See `docs/RESULTS_TEST.md`.

@@ -51,7 +51,7 @@ def active_windows(truth: dict[str, Any]) -> list[tuple[float, float]] | None:
 
 def check_evidence(truth: dict[str, Any], diagnosis: dict[str, Any], db_path: Path) -> tuple[int, int]:
     """(good, cited). A peer's message counts only if the run compared that peer."""
-    ids = diagnosis.get("evidence_message_ids") or []
+    ids = sorted(set(diagnosis.get("evidence_message_ids") or []))  # a message cited twice is one citation
     if not ids:
         return 0, 0
     db = CaseDB(db_path)

@@ -88,3 +88,6 @@ How they are counted:
 
 Commands: `python -m cfi.cases build --split <split> --jobs 4` (counts are in `data/truth/<split>.jsonl`),
 `python -m cfi.eval.baselines --split dev`, then `python -m cfi.eval.score --split dev --name baseline-<which>-dev`.
+
+Correction, 28 December 2026: the evidence shares above count a message cited several times as several citations, only one of
+which could be right. They are too low. See `docs/RESULTS_TEST.md`.

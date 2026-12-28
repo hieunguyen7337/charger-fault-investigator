@@ -137,7 +137,7 @@ def test_evidence_and_truck_rolls(tmp_path):
     folder = tmp_path / "run" / "a1"
     folder.mkdir(parents=True)
     # id 1 is from the station in question, id 70 from another station that was never compared.
-    (folder / "diagnosis.json").write_text(json.dumps({"cause": "no_fault", "evidence_message_ids": [1, 70]}))
+    (folder / "diagnosis.json").write_text(json.dumps({"cause": "no_fault", "evidence_message_ids": [1, 1, 70]}))
     truth = {"case_id": "a1", "station": "S1", "cause": "power_module_lost",
              "windows": [{"start": "2026-03-02T00:00:00Z", "end": "2026-03-09T00:00:00Z"}]}
     report = score.score([truth], tmp_path / "run", tmp_path)

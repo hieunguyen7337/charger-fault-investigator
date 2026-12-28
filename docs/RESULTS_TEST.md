@@ -45,8 +45,13 @@ Discordant pairs: 15 (agent only 9, rules only 6). Exact two-sided McNemar p = 0
 |---|---|---|
 | needless truck rolls | 0/18 | 0/18 |
 | real faults missed (no technician sent) | 8/48 | 4/48 |
-| cited messages in the right station and window | 175/244 = 71.7% | 478/515 = 92.8% |
+| cited messages in the right station and window | 175/175 = 100% (corrected) | 478/515 = 92.8% |
 | answers that cited nothing (`no_fault` cases excluded) | 10 | 0 |
+
+**Correction, 28 December 2026.** The rules' share was first given as 175/244 = 71.7%. The rules often cite one message several times,
+and the scorer counted each repeat as a wrong citation. They cited 175 different messages, all in the right station and window. The
+agent never repeats an id, so its share stands. The first version made the agent look better than the rules on this measure; it is not.
+No answer, accuracy figure or p value changes. The scorer now counts a message once; `results/test/*.score.json` keep the first figures.
 
 The uptime and commonest-label runs miss 48/48 real faults, send 0/18 needlessly and cite nothing.
 
