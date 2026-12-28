@@ -50,6 +50,11 @@ Three of these (`vehicle_side_limit`, `site_power_limit`, `no_fault`) mean: do n
 4. The MCP server opens the database read-only, and never opens anything under data/truth.
 5. Every derived row keeps the id of the message it came from, so a diagnosis can cite evidence.
 
+6. Every station in every case has a regular vehicle model that visits it more often, so an unusual vehicle mix never points to a cause.
+7. Every injected fault has a visible effect after its onset (floors in `cfi/sim/faults.py`). A draw below its floor is redrawn from the
+   next sub-seed, and the redraws are counted in the results. The floor uses the simulator's own record of what the fault changed. It never
+   uses a baseline or agent score. This makes the set fairer and somewhat easier than faults at random, and the report says so.
+
 ## SQLite contract (one file per case; timestamps are simulated UTC, ISO 8601 with Z)
     meta(key TEXT PRIMARY KEY, value TEXT)          -- case_id, station_in_question, window_start, window_end, complaint
     stations(station_id TEXT PRIMARY KEY, site_id TEXT, model TEXT, firmware TEXT, rated_kw REAL, module_count INT, connectors INT)
