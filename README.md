@@ -76,7 +76,8 @@ Each case is one charger's week next to five others, with the operator's stop re
 **The main test, rule against agent, shows no clear difference** (p = 0.26). After correcting for the number of comparisons, no other method
 clearly beat the rule on these cases either. On all 929 labelled weeks from Jiaxing, the trained model found 92% of failing weeks and the rule 64%.
 
-The label is the operator's stop reason, not an engineer's finding, and unclear weeks were left out. All 17 methods, limits, sources and what
+The label is the operator's stop reason, not an engineer's finding, and unclear weeks were left out. The test covers later dates at mostly
+the same chargers, so it says little about new ones. All 17 methods, limits, sources and what
 went wrong: `docs/RESULTS_REAL.md`. The records are not in this repository; the results document names each source.
 
     uv run python -m cfi.real.suite build --split dev        # after the raw files are in data/real

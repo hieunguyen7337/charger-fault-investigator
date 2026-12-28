@@ -20,7 +20,7 @@ Points 3 to 5 rest on comparisons chosen after the scores were seen (`python -m 
 | need | choice | why |
 |---|---|---|
 | no history from these chargers | the rule | free, instant, explainable, and nothing clearly beat it on the 120 cases |
-| labelled history from the same operator | trained model | found 92% of failing weeks in Jiaxing against 64%, at no cost per case |
+| labelled history from the same chargers | trained model | found 92% of failing weeks in Jiaxing against 64%, at no cost per case |
 | a written reason for a person | one question to a language model, with facts about earlier weeks | about as good as the trained model on these cases, about USD 0.01 each with Sonnet |
 | questions that need looking around in the records | agent with tools | no gain on these simple records, at about USD 0.08 a case; see EPFL below for richer ones |
 
@@ -143,11 +143,16 @@ The intervals redraw whole chargers (1,000 times), because weeks of the same cha
 - In Jiaxing 2,960 of 3,889 weeks were neither clearly failing nor clean, and were left out (Jeju: 902 of 4,042). Real use would meet them.
 - Healthy weeks here had no abnormal ending at all, so they are cleaner than an average good week.
 - In Jeju, failing weeks are rare. About two of three alarms from the rule were wrong (31% right). The best trained model there reached 52%.
-- The same chargers can be in the practice and test periods. The trained models get no charger identity, but chargers have habits.
+- **This is a test of later dates, not of new chargers.** 113 of the 120 cases, and 3,743 of the 4,069 labelled test weeks, are at chargers
+  whose earlier labelled weeks the models learned from. They get no charger identity, but chargers have habits. On practice data, scored
+  by folds that leave each charger out, the trained model kept its lead in Jiaxing. That is a hint, not a test.
 - 120 cases can show a gap of about 10 points or more. Smaller real differences would look like "no clear difference".
 - The agent was not given the three facts, because it was frozen before they were written. Its comparison with the "informed" methods is not fair to it.
 - DC fast chargers only. On Jeju's three-phase AC chargers (2021, practice data) the rule did worse than chance and a trained model reached
   a ROC AUC of only 0.72, against 0.95 for DC. Sessions with a charger error there mostly delivered a normal amount of energy.
+
+A second program, written by another AI session for another project, scored the stored answers again and got the same correct counts, pairs, p values and
+corrections for all 17 methods. It checks the arithmetic, not the labels.
 
 ## What went wrong during the run
 - **Gemini Neon is missing 49 of 120 answers.** To save time it was restarted with more calls at once, which used up the account's allowance. The
