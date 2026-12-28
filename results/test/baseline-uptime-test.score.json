@@ -1,0 +1,636 @@
+{
+ "run": "baseline-uptime-test",
+ "split": "test",
+ "n": 66,
+ "correct": 6,
+ "accuracy": 0.09090909090909091,
+ "wilson95": [
+  0.04233297507051135,
+  0.18448729884965878
+ ],
+ "insufficient_evidence": 0,
+ "wrong": 60,
+ "missing": [],
+ "commonest_label": {
+  "label": "ccs_comms_intermittent",
+  "accuracy": 0.09090909090909091,
+  "wilson95": [
+   0.04233297507051135,
+   0.18448729884965878
+  ]
+ },
+ "per_cause": {
+  "cooling_degraded": {
+   "n": 6,
+   "correct": 0,
+   "accuracy": 0.0,
+   "wilson95": [
+    3.384324554477539e-17,
+    0.39033428790216534
+   ]
+  },
+  "power_module_lost": {
+   "n": 6,
+   "correct": 0,
+   "accuracy": 0.0,
+   "wilson95": [
+    3.384324554477539e-17,
+    0.39033428790216534
+   ]
+  },
+  "ccs_comms_intermittent": {
+   "n": 6,
+   "correct": 0,
+   "accuracy": 0.0,
+   "wilson95": [
+    3.384324554477539e-17,
+    0.39033428790216534
+   ]
+  },
+  "contactor_not_closing": {
+   "n": 6,
+   "correct": 0,
+   "accuracy": 0.0,
+   "wilson95": [
+    3.384324554477539e-17,
+    0.39033428790216534
+   ]
+  },
+  "isolation_monitor_false_trip": {
+   "n": 6,
+   "correct": 0,
+   "accuracy": 0.0,
+   "wilson95": [
+    3.384324554477539e-17,
+    0.39033428790216534
+   ]
+  },
+  "connector_temp_sensor_drift": {
+   "n": 6,
+   "correct": 0,
+   "accuracy": 0.0,
+   "wilson95": [
+    3.384324554477539e-17,
+    0.39033428790216534
+   ]
+  },
+  "backend_link_flapping": {
+   "n": 6,
+   "correct": 0,
+   "accuracy": 0.0,
+   "wilson95": [
+    3.384324554477539e-17,
+    0.39033428790216534
+   ]
+  },
+  "payment_auth_timeout": {
+   "n": 6,
+   "correct": 0,
+   "accuracy": 0.0,
+   "wilson95": [
+    3.384324554477539e-17,
+    0.39033428790216534
+   ]
+  },
+  "vehicle_side_limit": {
+   "n": 6,
+   "correct": 0,
+   "accuracy": 0.0,
+   "wilson95": [
+    3.384324554477539e-17,
+    0.39033428790216534
+   ]
+  },
+  "site_power_limit": {
+   "n": 6,
+   "correct": 0,
+   "accuracy": 0.0,
+   "wilson95": [
+    3.384324554477539e-17,
+    0.39033428790216534
+   ]
+  },
+  "no_fault": {
+   "n": 6,
+   "correct": 6,
+   "accuracy": 1.0,
+   "wilson95": [
+    0.6096657120978346,
+    1.0
+   ]
+  }
+ },
+ "confusion": {
+  "cooling_degraded": {
+   "no_fault": 6
+  },
+  "power_module_lost": {
+   "no_fault": 6
+  },
+  "ccs_comms_intermittent": {
+   "no_fault": 6
+  },
+  "contactor_not_closing": {
+   "no_fault": 6
+  },
+  "isolation_monitor_false_trip": {
+   "no_fault": 6
+  },
+  "connector_temp_sensor_drift": {
+   "no_fault": 6
+  },
+  "backend_link_flapping": {
+   "no_fault": 6
+  },
+  "payment_auth_timeout": {
+   "no_fault": 6
+  },
+  "vehicle_side_limit": {
+   "no_fault": 6
+  },
+  "site_power_limit": {
+   "no_fault": 6
+  },
+  "no_fault": {
+   "no_fault": 6
+  }
+ },
+ "truck_rolls": {
+  "needless": 0,
+  "no_dispatch_cases": 18,
+  "missed": 48,
+  "real_fault_cases": 48
+ },
+ "evidence": {
+  "good": 0,
+  "cited": 0,
+  "share": null,
+  "mean_case_share": null,
+  "cases_without_evidence": 60,
+  "unchecked_cases": []
+ },
+ "cases": [
+  {
+   "case_id": "00c707974e38",
+   "truth": "ccs_comms_intermittent",
+   "predicted": "no_fault",
+   "correct": false,
+   "status": "ok"
+  },
+  {
+   "case_id": "01dc8ab8c156",
+   "truth": "site_power_limit",
+   "predicted": "no_fault",
+   "correct": false,
+   "status": "ok"
+  },
+  {
+   "case_id": "02fbc9c23216",
+   "truth": "cooling_degraded",
+   "predicted": "no_fault",
+   "correct": false,
+   "status": "ok"
+  },
+  {
+   "case_id": "0dae010c5383",
+   "truth": "no_fault",
+   "predicted": "no_fault",
+   "correct": true,
+   "status": "ok"
+  },
+  {
+   "case_id": "0fe5f268df65",
+   "truth": "site_power_limit",
+   "predicted": "no_fault",
+   "correct": false,
+   "status": "ok"
+  },
+  {
+   "case_id": "11de28603d71",
+   "truth": "vehicle_side_limit",
+   "predicted": "no_fault",
+   "correct": false,
+   "status": "ok"
+  },
+  {
+   "case_id": "12cf3a83c6e9",
+   "truth": "vehicle_side_limit",
+   "predicted": "no_fault",
+   "correct": false,
+   "status": "ok"
+  },
+  {
+   "case_id": "13d17af6063a",
+   "truth": "cooling_degraded",
+   "predicted": "no_fault",
+   "correct": false,
+   "status": "ok"
+  },
+  {
+   "case_id": "17029244b663",
+   "truth": "vehicle_side_limit",
+   "predicted": "no_fault",
+   "correct": false,
+   "status": "ok"
+  },
+  {
+   "case_id": "181a908a4a81",
+   "truth": "ccs_comms_intermittent",
+   "predicted": "no_fault",
+   "correct": false,
+   "status": "ok"
+  },
+  {
+   "case_id": "1d229692612a",
+   "truth": "ccs_comms_intermittent",
+   "predicted": "no_fault",
+   "correct": false,
+   "status": "ok"
+  },
+  {
+   "case_id": "22371ad076cf",
+   "truth": "vehicle_side_limit",
+   "predicted": "no_fault",
+   "correct": false,
+   "status": "ok"
+  },
+  {
+   "case_id": "232377870566",
+   "truth": "cooling_degraded",
+   "predicted": "no_fault",
+   "correct": false,
+   "status": "ok"
+  },
+  {
+   "case_id": "237d986d6cb0",
+   "truth": "site_power_limit",
+   "predicted": "no_fault",
+   "correct": false,
+   "status": "ok"
+  },
+  {
+   "case_id": "2678eb5840b8",
+   "truth": "power_module_lost",
+   "predicted": "no_fault",
+   "correct": false,
+   "status": "ok"
+  },
+  {
+   "case_id": "28396deaa086",
+   "truth": "contactor_not_closing",
+   "predicted": "no_fault",
+   "correct": false,
+   "status": "ok"
+  },
+  {
+   "case_id": "2c4119fd7368",
+   "truth": "ccs_comms_intermittent",
+   "predicted": "no_fault",
+   "correct": false,
+   "status": "ok"
+  },
+  {
+   "case_id": "321c9746934f",
+   "truth": "isolation_monitor_false_trip",
+   "predicted": "no_fault",
+   "correct": false,
+   "status": "ok"
+  },
+  {
+   "case_id": "3e3155b1b967",
+   "truth": "cooling_degraded",
+   "predicted": "no_fault",
+   "correct": false,
+   "status": "ok"
+  },
+  {
+   "case_id": "421e9f0050ee",
+   "truth": "contactor_not_closing",
+   "predicted": "no_fault",
+   "correct": false,
+   "status": "ok"
+  },
+  {
+   "case_id": "42843ef52bc3",
+   "truth": "no_fault",
+   "predicted": "no_fault",
+   "correct": true,
+   "status": "ok"
+  },
+  {
+   "case_id": "45abaf5ef9ae",
+   "truth": "power_module_lost",
+   "predicted": "no_fault",
+   "correct": false,
+   "status": "ok"
+  },
+  {
+   "case_id": "48af7e44b5d9",
+   "truth": "backend_link_flapping",
+   "predicted": "no_fault",
+   "correct": false,
+   "status": "ok"
+  },
+  {
+   "case_id": "4b140da37602",
+   "truth": "vehicle_side_limit",
+   "predicted": "no_fault",
+   "correct": false,
+   "status": "ok"
+  },
+  {
+   "case_id": "4be125e0b320",
+   "truth": "connector_temp_sensor_drift",
+   "predicted": "no_fault",
+   "correct": false,
+   "status": "ok"
+  },
+  {
+   "case_id": "4c78d71bed70",
+   "truth": "no_fault",
+   "predicted": "no_fault",
+   "correct": true,
+   "status": "ok"
+  },
+  {
+   "case_id": "52c8e3059069",
+   "truth": "connector_temp_sensor_drift",
+   "predicted": "no_fault",
+   "correct": false,
+   "status": "ok"
+  },
+  {
+   "case_id": "5431f257e822",
+   "truth": "no_fault",
+   "predicted": "no_fault",
+   "correct": true,
+   "status": "ok"
+  },
+  {
+   "case_id": "57bced8308d0",
+   "truth": "payment_auth_timeout",
+   "predicted": "no_fault",
+   "correct": false,
+   "status": "ok"
+  },
+  {
+   "case_id": "58058788124c",
+   "truth": "payment_auth_timeout",
+   "predicted": "no_fault",
+   "correct": false,
+   "status": "ok"
+  },
+  {
+   "case_id": "5bf79658ea5f",
+   "truth": "isolation_monitor_false_trip",
+   "predicted": "no_fault",
+   "correct": false,
+   "status": "ok"
+  },
+  {
+   "case_id": "5d0f0714cadf",
+   "truth": "isolation_monitor_false_trip",
+   "predicted": "no_fault",
+   "correct": false,
+   "status": "ok"
+  },
+  {
+   "case_id": "5f9bb1b873f0",
+   "truth": "contactor_not_closing",
+   "predicted": "no_fault",
+   "correct": false,
+   "status": "ok"
+  },
+  {
+   "case_id": "61c273b0bef2",
+   "truth": "backend_link_flapping",
+   "predicted": "no_fault",
+   "correct": false,
+   "status": "ok"
+  },
+  {
+   "case_id": "66f344fd578a",
+   "truth": "backend_link_flapping",
+   "predicted": "no_fault",
+   "correct": false,
+   "status": "ok"
+  },
+  {
+   "case_id": "68c2392e6279",
+   "truth": "connector_temp_sensor_drift",
+   "predicted": "no_fault",
+   "correct": false,
+   "status": "ok"
+  },
+  {
+   "case_id": "6a2b6ec40f00",
+   "truth": "site_power_limit",
+   "predicted": "no_fault",
+   "correct": false,
+   "status": "ok"
+  },
+  {
+   "case_id": "6abb717cd1d5",
+   "truth": "ccs_comms_intermittent",
+   "predicted": "no_fault",
+   "correct": false,
+   "status": "ok"
+  },
+  {
+   "case_id": "71fd795c37ed",
+   "truth": "site_power_limit",
+   "predicted": "no_fault",
+   "correct": false,
+   "status": "ok"
+  },
+  {
+   "case_id": "77595d08a7bf",
+   "truth": "power_module_lost",
+   "predicted": "no_fault",
+   "correct": false,
+   "status": "ok"
+  },
+  {
+   "case_id": "8e5dceb70ffb",
+   "truth": "vehicle_side_limit",
+   "predicted": "no_fault",
+   "correct": false,
+   "status": "ok"
+  },
+  {
+   "case_id": "91b874c8fd2d",
+   "truth": "contactor_not_closing",
+   "predicted": "no_fault",
+   "correct": false,
+   "status": "ok"
+  },
+  {
+   "case_id": "9540c7664bc7",
+   "truth": "no_fault",
+   "predicted": "no_fault",
+   "correct": true,
+   "status": "ok"
+  },
+  {
+   "case_id": "95a362ede98e",
+   "truth": "isolation_monitor_false_trip",
+   "predicted": "no_fault",
+   "correct": false,
+   "status": "ok"
+  },
+  {
+   "case_id": "9765b73c8f23",
+   "truth": "no_fault",
+   "predicted": "no_fault",
+   "correct": true,
+   "status": "ok"
+  },
+  {
+   "case_id": "988c5673f8a4",
+   "truth": "cooling_degraded",
+   "predicted": "no_fault",
+   "correct": false,
+   "status": "ok"
+  },
+  {
+   "case_id": "a3a3ecfe9dbd",
+   "truth": "power_module_lost",
+   "predicted": "no_fault",
+   "correct": false,
+   "status": "ok"
+  },
+  {
+   "case_id": "a4f3b1ae6623",
+   "truth": "cooling_degraded",
+   "predicted": "no_fault",
+   "correct": false,
+   "status": "ok"
+  },
+  {
+   "case_id": "af4bdac3b60f",
+   "truth": "contactor_not_closing",
+   "predicted": "no_fault",
+   "correct": false,
+   "status": "ok"
+  },
+  {
+   "case_id": "b6c8e7877dcc",
+   "truth": "connector_temp_sensor_drift",
+   "predicted": "no_fault",
+   "correct": false,
+   "status": "ok"
+  },
+  {
+   "case_id": "ba77d1e3f40b",
+   "truth": "isolation_monitor_false_trip",
+   "predicted": "no_fault",
+   "correct": false,
+   "status": "ok"
+  },
+  {
+   "case_id": "bbaf88032ef2",
+   "truth": "connector_temp_sensor_drift",
+   "predicted": "no_fault",
+   "correct": false,
+   "status": "ok"
+  },
+  {
+   "case_id": "bbeeab571e7f",
+   "truth": "backend_link_flapping",
+   "predicted": "no_fault",
+   "correct": false,
+   "status": "ok"
+  },
+  {
+   "case_id": "bd1d7ed92709",
+   "truth": "power_module_lost",
+   "predicted": "no_fault",
+   "correct": false,
+   "status": "ok"
+  },
+  {
+   "case_id": "beb4f25bd4f8",
+   "truth": "contactor_not_closing",
+   "predicted": "no_fault",
+   "correct": false,
+   "status": "ok"
+  },
+  {
+   "case_id": "c062e271173d",
+   "truth": "payment_auth_timeout",
+   "predicted": "no_fault",
+   "correct": false,
+   "status": "ok"
+  },
+  {
+   "case_id": "c1ac7011a1f6",
+   "truth": "connector_temp_sensor_drift",
+   "predicted": "no_fault",
+   "correct": false,
+   "status": "ok"
+  },
+  {
+   "case_id": "c556b9b784ea",
+   "truth": "ccs_comms_intermittent",
+   "predicted": "no_fault",
+   "correct": false,
+   "status": "ok"
+  },
+  {
+   "case_id": "c56f64f69bc9",
+   "truth": "payment_auth_timeout",
+   "predicted": "no_fault",
+   "correct": false,
+   "status": "ok"
+  },
+  {
+   "case_id": "cf4134daaf02",
+   "truth": "backend_link_flapping",
+   "predicted": "no_fault",
+   "correct": false,
+   "status": "ok"
+  },
+  {
+   "case_id": "d719a0f96e53",
+   "truth": "isolation_monitor_false_trip",
+   "predicted": "no_fault",
+   "correct": false,
+   "status": "ok"
+  },
+  {
+   "case_id": "e1f01c9d4051",
+   "truth": "site_power_limit",
+   "predicted": "no_fault",
+   "correct": false,
+   "status": "ok"
+  },
+  {
+   "case_id": "ec04454d9817",
+   "truth": "backend_link_flapping",
+   "predicted": "no_fault",
+   "correct": false,
+   "status": "ok"
+  },
+  {
+   "case_id": "f59af7531861",
+   "truth": "payment_auth_timeout",
+   "predicted": "no_fault",
+   "correct": false,
+   "status": "ok"
+  },
+  {
+   "case_id": "f5b7c168684d",
+   "truth": "power_module_lost",
+   "predicted": "no_fault",
+   "correct": false,
+   "status": "ok"
+  },
+  {
+   "case_id": "fd5dcb4bb607",
+   "truth": "payment_auth_timeout",
+   "predicted": "no_fault",
+   "correct": false,
+   "status": "ok"
+  }
+ ]
+}
