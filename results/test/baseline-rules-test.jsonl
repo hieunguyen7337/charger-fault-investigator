@@ -1,0 +1,66 @@
+{"case_id": "00c707974e38", "true_cause": "ccs_comms_intermittent", "predicted_cause": "ccs_comms_intermittent", "cited_message_ids": [3578, 3955, 4130, 5506, 7562], "status": "ok"}
+{"case_id": "01dc8ab8c156", "true_cause": "site_power_limit", "predicted_cause": "site_power_limit", "cited_message_ids": [7566, 7571, 7571, 7571, 7571], "status": "ok"}
+{"case_id": "02fbc9c23216", "true_cause": "cooling_degraded", "predicted_cause": "cooling_degraded", "cited_message_ids": [6941, 7711, 7711, 7711, 7711], "status": "ok"}
+{"case_id": "0dae010c5383", "true_cause": "no_fault", "predicted_cause": "no_fault", "cited_message_ids": [], "status": "ok"}
+{"case_id": "0fe5f268df65", "true_cause": "site_power_limit", "predicted_cause": "site_power_limit", "cited_message_ids": [8191, 8191, 8191, 8191, 8191], "status": "ok"}
+{"case_id": "11de28603d71", "true_cause": "vehicle_side_limit", "predicted_cause": "vehicle_side_limit", "cited_message_ids": [7677, 7798, 7915, 8040, 8261], "status": "ok"}
+{"case_id": "12cf3a83c6e9", "true_cause": "vehicle_side_limit", "predicted_cause": "vehicle_side_limit", "cited_message_ids": [6530, 6833, 7389, 7502, 7718], "status": "ok"}
+{"case_id": "13d17af6063a", "true_cause": "cooling_degraded", "predicted_cause": "cooling_degraded", "cited_message_ids": [7881, 7881, 7881, 7881, 7881], "status": "ok"}
+{"case_id": "17029244b663", "true_cause": "vehicle_side_limit", "predicted_cause": "no_fault", "cited_message_ids": [], "status": "ok"}
+{"case_id": "181a908a4a81", "true_cause": "ccs_comms_intermittent", "predicted_cause": "ccs_comms_intermittent", "cited_message_ids": [5293, 5343, 5926, 6343, 6363], "status": "ok"}
+{"case_id": "1d229692612a", "true_cause": "ccs_comms_intermittent", "predicted_cause": "ccs_comms_intermittent", "cited_message_ids": [4785, 5497, 6059, 8094], "status": "ok"}
+{"case_id": "22371ad076cf", "true_cause": "vehicle_side_limit", "predicted_cause": "vehicle_side_limit", "cited_message_ids": [6111, 6545, 6568, 7511, 8079], "status": "ok"}
+{"case_id": "232377870566", "true_cause": "cooling_degraded", "predicted_cause": "cooling_degraded", "cited_message_ids": [7802, 7802, 7802, 7802, 7798], "status": "ok"}
+{"case_id": "237d986d6cb0", "true_cause": "site_power_limit", "predicted_cause": "site_power_limit", "cited_message_ids": [6946, 6946, 6946, 6946, 6964], "status": "ok"}
+{"case_id": "2678eb5840b8", "true_cause": "power_module_lost", "predicted_cause": "power_module_lost", "cited_message_ids": [7922, 7922, 7939, 7939, 7939], "status": "ok"}
+{"case_id": "28396deaa086", "true_cause": "contactor_not_closing", "predicted_cause": "contactor_not_closing", "cited_message_ids": [6116, 6424, 7269, 8089, 8201], "status": "ok"}
+{"case_id": "2c4119fd7368", "true_cause": "ccs_comms_intermittent", "predicted_cause": "ccs_comms_intermittent", "cited_message_ids": [4799, 5151, 5221, 6593, 7869], "status": "ok"}
+{"case_id": "321c9746934f", "true_cause": "isolation_monitor_false_trip", "predicted_cause": "isolation_monitor_false_trip", "cited_message_ids": [4903, 6268, 7326], "status": "ok"}
+{"case_id": "3e3155b1b967", "true_cause": "cooling_degraded", "predicted_cause": "cooling_degraded", "cited_message_ids": [4493, 6151, 6273, 6284, 6284], "status": "ok"}
+{"case_id": "421e9f0050ee", "true_cause": "contactor_not_closing", "predicted_cause": "contactor_not_closing", "cited_message_ids": [5662, 5712, 6131, 7371, 8070], "status": "ok"}
+{"case_id": "42843ef52bc3", "true_cause": "no_fault", "predicted_cause": "no_fault", "cited_message_ids": [], "status": "ok"}
+{"case_id": "45abaf5ef9ae", "true_cause": "power_module_lost", "predicted_cause": "power_module_lost", "cited_message_ids": [6689, 6689, 6699, 6699, 6699], "status": "ok"}
+{"case_id": "48af7e44b5d9", "true_cause": "backend_link_flapping", "predicted_cause": "backend_link_flapping", "cited_message_ids": [6678, 6679, 6680, 6848, 8102], "status": "ok"}
+{"case_id": "4b140da37602", "true_cause": "vehicle_side_limit", "predicted_cause": "vehicle_side_limit", "cited_message_ids": [6817, 7080, 7423, 7551, 7608], "status": "ok"}
+{"case_id": "4be125e0b320", "true_cause": "connector_temp_sensor_drift", "predicted_cause": "connector_temp_sensor_drift", "cited_message_ids": [8006, 8010, 8010, 8010, 8151], "status": "ok"}
+{"case_id": "4c78d71bed70", "true_cause": "no_fault", "predicted_cause": "no_fault", "cited_message_ids": [], "status": "ok"}
+{"case_id": "52c8e3059069", "true_cause": "connector_temp_sensor_drift", "predicted_cause": "cooling_degraded", "cited_message_ids": [8153, 8153, 8153, 8153, 8153], "status": "ok"}
+{"case_id": "5431f257e822", "true_cause": "no_fault", "predicted_cause": "no_fault", "cited_message_ids": [], "status": "ok"}
+{"case_id": "57bced8308d0", "true_cause": "payment_auth_timeout", "predicted_cause": "payment_auth_timeout", "cited_message_ids": [4905, 4941, 5207, 5745, 6890], "status": "ok"}
+{"case_id": "58058788124c", "true_cause": "payment_auth_timeout", "predicted_cause": "payment_auth_timeout", "cited_message_ids": [5632, 5969, 6394, 6599, 8048], "status": "ok"}
+{"case_id": "5bf79658ea5f", "true_cause": "isolation_monitor_false_trip", "predicted_cause": "isolation_monitor_false_trip", "cited_message_ids": [6584, 7609, 7682, 7705, 8337], "status": "ok"}
+{"case_id": "5d0f0714cadf", "true_cause": "isolation_monitor_false_trip", "predicted_cause": "isolation_monitor_false_trip", "cited_message_ids": [4799, 4914, 6912, 7578], "status": "ok"}
+{"case_id": "5f9bb1b873f0", "true_cause": "contactor_not_closing", "predicted_cause": "contactor_not_closing", "cited_message_ids": [3675, 3788, 5621, 6013, 7328], "status": "ok"}
+{"case_id": "61c273b0bef2", "true_cause": "backend_link_flapping", "predicted_cause": "backend_link_flapping", "cited_message_ids": [5210, 5211, 5212, 7105, 7338], "status": "ok"}
+{"case_id": "66f344fd578a", "true_cause": "backend_link_flapping", "predicted_cause": "no_fault", "cited_message_ids": [], "status": "ok"}
+{"case_id": "68c2392e6279", "true_cause": "connector_temp_sensor_drift", "predicted_cause": "no_fault", "cited_message_ids": [], "status": "ok"}
+{"case_id": "6a2b6ec40f00", "true_cause": "site_power_limit", "predicted_cause": "site_power_limit", "cited_message_ids": [6276, 6276, 6276, 6276, 6276], "status": "ok"}
+{"case_id": "6abb717cd1d5", "true_cause": "ccs_comms_intermittent", "predicted_cause": "ccs_comms_intermittent", "cited_message_ids": [5135, 5964, 6429, 6856, 8060], "status": "ok"}
+{"case_id": "71fd795c37ed", "true_cause": "site_power_limit", "predicted_cause": "site_power_limit", "cited_message_ids": [8009, 8022, 8022, 8022, 8022], "status": "ok"}
+{"case_id": "77595d08a7bf", "true_cause": "power_module_lost", "predicted_cause": "power_module_lost", "cited_message_ids": [7928, 7928, 7928, 7928, 7928], "status": "ok"}
+{"case_id": "8e5dceb70ffb", "true_cause": "vehicle_side_limit", "predicted_cause": "no_fault", "cited_message_ids": [], "status": "ok"}
+{"case_id": "91b874c8fd2d", "true_cause": "contactor_not_closing", "predicted_cause": "contactor_not_closing", "cited_message_ids": [5004, 5940, 6208, 6598, 7447], "status": "ok"}
+{"case_id": "9540c7664bc7", "true_cause": "no_fault", "predicted_cause": "no_fault", "cited_message_ids": [], "status": "ok"}
+{"case_id": "95a362ede98e", "true_cause": "isolation_monitor_false_trip", "predicted_cause": "no_fault", "cited_message_ids": [], "status": "ok"}
+{"case_id": "9765b73c8f23", "true_cause": "no_fault", "predicted_cause": "no_fault", "cited_message_ids": [], "status": "ok"}
+{"case_id": "988c5673f8a4", "true_cause": "cooling_degraded", "predicted_cause": "cooling_degraded", "cited_message_ids": [7993, 7993, 7993, 7993, 7993], "status": "ok"}
+{"case_id": "a3a3ecfe9dbd", "true_cause": "power_module_lost", "predicted_cause": "power_module_lost", "cited_message_ids": [7977, 7977, 7977, 7977, 7977], "status": "ok"}
+{"case_id": "a4f3b1ae6623", "true_cause": "cooling_degraded", "predicted_cause": "cooling_degraded", "cited_message_ids": [7796, 7796, 7796, 7796, 7796], "status": "ok"}
+{"case_id": "af4bdac3b60f", "true_cause": "contactor_not_closing", "predicted_cause": "contactor_not_closing", "cited_message_ids": [4056, 4190, 5107, 5992], "status": "ok"}
+{"case_id": "b6c8e7877dcc", "true_cause": "connector_temp_sensor_drift", "predicted_cause": "connector_temp_sensor_drift", "cited_message_ids": [7811, 7811, 7811, 7811, 7811], "status": "ok"}
+{"case_id": "ba77d1e3f40b", "true_cause": "isolation_monitor_false_trip", "predicted_cause": "isolation_monitor_false_trip", "cited_message_ids": [6099, 6175, 7210, 7232, 7253], "status": "ok"}
+{"case_id": "bbaf88032ef2", "true_cause": "connector_temp_sensor_drift", "predicted_cause": "connector_temp_sensor_drift", "cited_message_ids": [7773, 7773, 7773, 7773, 7773], "status": "ok"}
+{"case_id": "bbeeab571e7f", "true_cause": "backend_link_flapping", "predicted_cause": "backend_link_flapping", "cited_message_ids": [5050, 5227, 5228, 5229, 5354], "status": "ok"}
+{"case_id": "bd1d7ed92709", "true_cause": "power_module_lost", "predicted_cause": "power_module_lost", "cited_message_ids": [6779, 6779, 7018, 7648, 7666], "status": "ok"}
+{"case_id": "beb4f25bd4f8", "true_cause": "contactor_not_closing", "predicted_cause": "contactor_not_closing", "cited_message_ids": [3745, 6484, 6827, 7798, 8131], "status": "ok"}
+{"case_id": "c062e271173d", "true_cause": "payment_auth_timeout", "predicted_cause": "no_fault", "cited_message_ids": [], "status": "ok"}
+{"case_id": "c1ac7011a1f6", "true_cause": "connector_temp_sensor_drift", "predicted_cause": "no_fault", "cited_message_ids": [], "status": "ok"}
+{"case_id": "c556b9b784ea", "true_cause": "ccs_comms_intermittent", "predicted_cause": "ccs_comms_intermittent", "cited_message_ids": [6290, 7156, 7695, 7778, 7898], "status": "ok"}
+{"case_id": "c56f64f69bc9", "true_cause": "payment_auth_timeout", "predicted_cause": "no_fault", "cited_message_ids": [], "status": "ok"}
+{"case_id": "cf4134daaf02", "true_cause": "backend_link_flapping", "predicted_cause": "backend_link_flapping", "cited_message_ids": [5906, 6315, 6316, 6317, 6318], "status": "ok"}
+{"case_id": "d719a0f96e53", "true_cause": "isolation_monitor_false_trip", "predicted_cause": "isolation_monitor_false_trip", "cited_message_ids": [3831, 3990, 5148, 6258], "status": "ok"}
+{"case_id": "e1f01c9d4051", "true_cause": "site_power_limit", "predicted_cause": "site_power_limit", "cited_message_ids": [8393, 8393, 8393, 8393, 8393], "status": "ok"}
+{"case_id": "ec04454d9817", "true_cause": "backend_link_flapping", "predicted_cause": "no_fault", "cited_message_ids": [], "status": "ok"}
+{"case_id": "f59af7531861", "true_cause": "payment_auth_timeout", "predicted_cause": "payment_auth_timeout", "cited_message_ids": [7043, 7452, 7609, 7888, 8093], "status": "ok"}
+{"case_id": "f5b7c168684d", "true_cause": "power_module_lost", "predicted_cause": "no_fault", "cited_message_ids": [], "status": "ok"}
+{"case_id": "fd5dcb4bb607", "true_cause": "payment_auth_timeout", "predicted_cause": "payment_auth_timeout", "cited_message_ids": [6880, 7277, 7509, 7572, 7850], "status": "ok"}

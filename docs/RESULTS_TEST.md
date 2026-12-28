@@ -1,6 +1,7 @@
 # Test split result
 
 66 cases the rules were not tuned on (6 per cause), run once. Plan: `docs/TEST_PLAN.md`. Frozen code: `3930b92`.
+Per-case answers and each run's `score.json` are in `results/test/`.
 
 ## Answer
 The agent got 58/66 and the tuned rules 55/66. The exact McNemar test gives p = 0.61, so by the plan this is **no clear difference**.
