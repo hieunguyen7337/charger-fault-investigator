@@ -59,6 +59,10 @@ Limits of this result:
 
 Details, the eight wrong answers and costs: `docs/RESULTS_TEST.md`. Rules on dev: `docs/RESULTS_BASELINE.md`. Simulator: `docs/RESULTS_SIM.md`.
 
+## Live charger (virtual so far)
+`cfi/live` lets the AI read one connected charger over OCPP 2.0.1: status, variables and log. It can propose a restart or taking the charger
+out of service, but nothing is sent until a person says yes. Only a virtual charger has been connected. See `docs/LIVE.md`.
+
 ## How it was built and checked
 AI coding agents (Claude Code) wrote the code from the written briefs in `briefs/`, one piece at a time. Each piece was reviewed against its
 brief before the next one started. The checks found real problems:
@@ -73,6 +77,6 @@ The model, settings and statistical test were written down, and the code frozen,
 
 ## What it does not do
 - It does not read real chargers or a real central system.
-- It does not fix, restart or configure anything. The tools are read-only apart from submitting a diagnosis.
+- The tools used in the tests are read-only apart from submitting a diagnosis. Only `cfi/live` can change a charger, one approved action at a time.
 - It does not handle more than one fault at a station.
 - It does not show how either method would do on field data.
