@@ -140,6 +140,9 @@ The intervals redraw whole chargers (1,000 times), because weeks of the same cha
 
 ## Limits
 - The label is the operator's stop reason, not an engineer's finding. Two Jiaxing causes may be the car's side; the stricter table drops them.
+- Some failures booked to the charger may depend on the car. Practice data shared with another project suggests that a few Jiaxing causes follow the
+  customer account from charger to charger. That is not confirmed yet. One account seldom makes a week "failing": in the 773 practice weeks a
+  median of 8 accounts had failures, one account had over half of them in 44, and 675 stay failing if an account counts once a day.
 - In Jiaxing 2,960 of 3,889 weeks were neither clearly failing nor clean, and were left out (Jeju: 902 of 4,042). Real use would meet them.
 - Healthy weeks here had no abnormal ending at all, so they are cleaner than an average good week.
 - In Jeju, failing weeks are rare. About two of three alarms from the rule were wrong (31% right). The best trained model there reached 52%.
