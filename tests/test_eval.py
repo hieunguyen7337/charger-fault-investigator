@@ -84,6 +84,30 @@ def test_default_command_allows_only_this_server():
     assert "--strict-mcp-config" in command and "--max-turns" in command
 
 
+def test_agent_env_keeps_only_listed_variables(monkeypatch):
+    monkeypatch.setattr(run_agent.os, "environ", {
+        "PATH": "/fake/bin", "https_proxy": "http://fake:1", "ANTHROPIC_API_KEY": "fake-key",
+        "CLAUDECODE": "1", "CLAUDE_CODE_USER_EMAIL": "fake@example.invalid", "CLAUDE_EFFORT": "max",
+        "CLAUDE_CODE_INCLUDE_PARTIAL_MESSAGES": "1", "CLAUDE_CODE_MESSAGING_TOKEN": "fake", "SOME_SECRET": "fake",
+    })
+    env = run_agent.agent_env()
+    assert env == {
+        "PATH": "/fake/bin", "https_proxy": "http://fake:1", "ANTHROPIC_API_KEY": "fake-key",
+        "CLAUDE_CODE_DISABLE_CLAUDE_MDS": "1", "CLAUDE_CODE_DISABLE_AUTO_MEMORY": "1", "ENABLE_TOOL_SEARCH": "false",
+    }
+
+
+@pytest.mark.parametrize("keep", [False, True])
+def test_runner_gives_the_agent_an_empty_config_folder_unless_told_not_to(setup, monkeypatch, keep):
+    cases, runs, _, log = setup
+    monkeypatch.setenv("CLAUDE_CONFIG_DIR", "/fake/config")
+    code = ("import os, sys; d = os.environ['CLAUDE_CONFIG_DIR']; "
+            "open(sys.argv[1], 'w').write(d + ' ' + str(os.path.isdir(d) and not os.listdir(d)))")
+    run_agent.run_split(cases, runs / "r", [sys.executable, "-c", code, str(log)], limit=1, keep_config=keep)
+    folder, empty = log.read_text().split()
+    assert (folder == "/fake/config", empty == "True") == (keep, not keep)
+
+
 @pytest.mark.parametrize("successes, n, low, high", [
     (5, 10, 0.2366, 0.7634), (0, 10, 0.0, 0.2775), (10, 10, 0.7225, 1.0), (81, 263, 0.2553, 0.3662),
 ])
