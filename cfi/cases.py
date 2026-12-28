@@ -21,13 +21,15 @@ from cfi.csms import store
 from cfi.csms.rebuild import rebuild
 from cfi.csms.server import serving
 from cfi.labels import CAUSES, LEAK_TERMS
+from cfi.sim.faults import visible
 from cfi.sim.messages import iso
 from cfi.sim.transport import InFlight, replay
-from cfi.sim.world import END_MIN, World, deliver, outages
+from cfi.sim.world import END_MIN, Outgoing, World, simulate
 
 DATA = Path(__file__).resolve().parent.parent / "data"
 PER_CAUSE = {"dev": 8, "test": 6}
 MIN_UPTIME = 97.0
+MAX_REDRAWS = 50
 
 # Complaints are in a driver's or host's words; each phrase is shared by several causes.
 SLOW = ("Charging here felt much slower than it should.", "I only got a fraction of the speed I expected.")
@@ -50,11 +52,23 @@ def case_id_for(split: str, cause: str, index: int) -> str:
     return hashlib.sha256(f"case/{seed_for(split, cause, index)}".encode()).hexdigest()[:12]
 
 
+def draw_case(split: str, cause: str, index: int) -> tuple[World, list[Outgoing], int]:
+    """The first draw whose fault is visible, its messages in arrival order, and how many draws were passed over.
+
+    Sub-seed 0 is the case's own seed; the next ones append their number to it.
+    """
+    seed = seed_for(split, cause, index)
+    for redraws in range(MAX_REDRAWS + 1):
+        world, items = simulate(f"{seed}/{redraws}" if redraws else seed, split, cause)
+        if visible(cause, world.effects):
+            return world, items, redraws
+    raise RuntimeError(f"{seed}: still below the floor after {MAX_REDRAWS} redraws, last effects {world.effects}")
+
+
 def build_case(split: str, cause: str, index: int, root: Path = DATA) -> dict[str, Any]:
     """Write one case database and return its truth record."""
     seed, case_id = seed_for(split, cause, index), case_id_for(split, cause, index)
-    world = World(seed, split, cause)
-    items = deliver(world.run(), outages(world, seed))
+    world, items, redraws = draw_case(split, cause, index)
 
     folder = root / "cases" / split
     folder.mkdir(parents=True, exist_ok=True)
@@ -83,13 +97,13 @@ def build_case(split: str, cause: str, index: int, root: Path = DATA) -> dict[st
     db.commit()
     rebuild(db)
     db.close()
-    return truth_record(case_id, world)
+    return truth_record(case_id, world, redraws)
 
 
-def truth_record(case_id: str, world: World) -> dict[str, Any]:
+def truth_record(case_id: str, world: World, redraws: int) -> dict[str, Any]:
     fault = world.fault
     record: dict[str, Any] = {"case_id": case_id, "station": world.target.station_id, "cause": fault.cause,
-                              "windows": [], "parameters": {}}
+                              "windows": [], "parameters": {}, "effects": world.effects, "redraws": redraws}
     if fault.cause == "no_fault":
         return record
     record["windows"] = [[iso(world.when(fault.onset_min)), iso(world.when(END_MIN))]]

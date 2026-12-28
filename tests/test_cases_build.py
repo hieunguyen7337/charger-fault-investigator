@@ -46,6 +46,18 @@ def test_no_leaks_and_uptime_floor(built):
     assert (root / "cases" / "dev" / f"{record['case_id']}.db").stat().st_size < 25e6
 
 
+def test_effects_redraws_and_regulars_stay_out_of_the_database(built):
+    root, record = built
+    assert record["effects"]["drivers_left"] >= 4 and record["redraws"] >= 0
+    world, _, _ = cases.draw_case("dev", "payment_auth_timeout", 0)
+    db = sqlite3.connect(root / "cases" / "dev" / f"{record['case_id']}.db")
+    columns = [r[1] for t in ("meta", "stations") for r in db.execute(f"PRAGMA table_info({t})")]
+    text = json.dumps([columns] + [db.execute(f"SELECT * FROM {t}").fetchall() for t in ("meta", "stations")]).lower()
+    db.close()
+    for word in ("effect", "redraw", "regular", *record["effects"], *(s.regular.lower() for s in world.stations)):
+        assert word not in text, word
+
+
 def test_complaints_cannot_give_the_cause_away():
     every = {p for pool in cases.POOLS.values() for p in pool} | set(cases.GENERAL)
     for phrase in every:

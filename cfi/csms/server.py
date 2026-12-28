@@ -1,4 +1,8 @@
-"""Websocket central system. Every message is checked against its OCPP schema and appended to `messages`."""
+"""Websocket central system. Appends each message to `messages` after checking it against its OCPP schema.
+
+The check is not complete: each list in a message is checked by its first item only, because items are built alike
+and checking them all is slow. One test (tests/test_csms_store.py) checks every message of a whole case in full.
+"""
 
 import logging
 import sqlite3

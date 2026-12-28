@@ -1,4 +1,4 @@
-"""Per-cause parameter ranges. `test` shifts both severity and onset away from `dev`."""
+"""Per-cause parameter ranges and visibility floors. `test` shifts both severity and onset away from `dev`."""
 
 import random
 from dataclasses import dataclass, field
@@ -35,6 +35,32 @@ RANGES: dict[str, dict[str, dict[str, tuple[float, float]]]] = {
     "site_power_limit": {"dev": {"cap_kw": (170, 230)}, "test": {"cap_kw": (240, 290)}},
     "no_fault": {"dev": {}, "test": {}},
 }
+
+# The least a fault must really change after its onset (DESIGN.md, honesty rule 7). Counted by the simulator itself.
+FLOORS: dict[str, dict[str, int]] = {
+    # Session-minutes that got 10 percent or more below the power they would have had without the fault.
+    "cooling_degraded": {"short_minutes": 60},
+    "power_module_lost": {"short_minutes": 60},
+    "connector_temp_sensor_drift": {"short_minutes": 60},
+    "site_power_limit": {"short_minutes": 60, "neighbour_short_minutes": 30},  # the worst hit single neighbour
+    # Sessions that would have started normally.
+    "ccs_comms_intermittent": {"failed_sessions": 4},
+    "contactor_not_closing": {"failed_sessions": 4},
+    # Stops in a minute in which the session would have gone on.
+    "isolation_monitor_false_trip": {"false_stops": 3},
+    # Drivers who would have waited for the ordinary answer.
+    "payment_auth_timeout": {"drivers_left": 4},
+    # Separate drops that held back a message no ordinary drop would have.
+    "backend_link_flapping": {"delaying_drops": 5},
+    # Sessions of the affected model that began to charge after onset; peers are counted together.
+    "vehicle_side_limit": {"limited_sessions": 4, "peer_limited_sessions": 3},
+    "no_fault": {},
+}
+SHORT = 0.9  # delivered power at or below this fraction of the fault-free power counts as short
+
+
+def visible(cause: str, effects: dict[str, int]) -> bool:
+    return all(effects[name] >= floor for name, floor in FLOORS[cause].items())
 
 
 @dataclass
