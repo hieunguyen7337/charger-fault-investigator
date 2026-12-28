@@ -1,7 +1,9 @@
 from __future__ import annotations
 
 import json
+import sqlite3
 import sys
+from contextlib import closing
 from pathlib import Path
 
 import pytest
@@ -134,3 +136,39 @@ def test_baselines_write_runs_that_score(setup):
     for which in ("uptime", "rules", "majority"):
         saved = json.loads((runs / f"baseline-{which}-dev" / "a1" / "diagnosis.json").read_text())
         assert saved["cause"] == "no_fault"
+
+
+def test_module_ceiling_is_found_when_it_starts_mid_week(tmp_path):
+    db = make_db(tmp_path / "a.db", fault="capped", sessions_per_station=12)
+    with closing(sqlite3.connect(db)) as conn, conn:  # the first three sessions still reach full power
+        conn.execute("UPDATE telemetry SET value = 100 WHERE measure = 'power_kw' AND session_id IN "
+                     "('S1-0000', 'S1-0001', 'S1-0002')")
+    cause, evidence = baselines.rules(db)
+    assert cause == "power_module_lost" and evidence
+
+
+def test_no_module_ceiling_when_a_later_session_passes_it(tmp_path):
+    db = make_db(tmp_path / "a.db", fault="capped", sessions_per_station=12)
+    with closing(sqlite3.connect(db)) as conn, conn:
+        conn.execute("UPDATE telemetry SET value = 100 WHERE measure = 'power_kw' AND session_id = 'S1-0011'")
+    assert baselines.rules(db)[0] == "no_fault"
+
+
+def test_a_car_asking_less_than_usual_here_and_elsewhere_is_its_own_limit(tmp_path):
+    db = make_db(tmp_path / "a.db")
+    with closing(sqlite3.connect(db)) as conn, conn:
+        conn.execute("UPDATE telemetry SET value = 40 WHERE measure IN ('power_kw', 'power_requested_kw') AND "
+                     "substr(session_id, -4) >= '0004'")
+    assert baselines.rules(db)[0] == "vehicle_side_limit"
+
+
+def test_fit_keeps_a_value_unless_beaten_and_then_takes_the_middle():
+    assert baselines.fit(lambda t: 0) == baselines.START
+    assert baselines.fit(lambda t: int(t["drift_temp_excess_c"] >= 10))["drift_temp_excess_c"] == 15.0
+
+
+def test_every_tuned_setting_exists():
+    names = [name for grid in baselines.GRID.values() for name in grid]
+    assert len(names) == len(set(names)) and set(names) <= set(baselines.START)
+    assert set(baselines.THRESHOLDS) == set(baselines.START)
+    assert set(baselines.GRID) == set(baselines.DECISION_ORDER)
