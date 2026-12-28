@@ -93,8 +93,8 @@ No fix was made for any of these: the code was frozen.
 - The agent now gets an allow-list of environment variables (`ALLOWED_ENV` in `run_agent.py`). `claude` signed in here without any
   variable specific to the parent session.
 - Dropping variables was not enough: `claude` still put the account's email address into the agent's context, from its config folder.
-  Each case now gets an empty config folder (`--keep-config` turns this off for sign-ins stored there). A probe then found no email,
-  name or project instruction file.
+  Each case now gets an empty config folder (`--keep-config` turns this off for sign-ins stored there). A probe then found no email.
+  An earlier probe had found no name or project instruction file.
 - Dev check, 22 cases in id order (3 cooling, 3 sensor drift, 3 isolation, 3 no_fault, 2 each of comms, contactor, vehicle, link,
   1 each of site and payment, 0 module): 19/22, no errors, timeouts or turn limit. 12 tool calls failed because a tool description did
   not name its `group_by` values. That was fixed and the check rerun once: 19/22, no `group_by` errors. The prompt was not changed.
