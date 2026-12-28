@@ -23,10 +23,10 @@ DESCRIPTIONS = {
                          "max) plus overall min/median/max. Filterable by connector, session and time.",
     "compare_with_peers": "Returns one measure or session outcome for every station side by side, optionally grouped "
                           "by connector, vehicle model, hour of day (UTC), or the number of other stations on the same "
-                          "site with a session in progress. group_by: none, "
-                          "connector, vehicle_model, hour_of_day or neighbours_busy (not for stop_reasons). metric: power_kw, power_requested_kw, voltage_v, current_a, "
-                          "soc_pct, module_temp_c, connector_temp_c, ambient_temp_c, humidity_pct, sessions, "
-                          "zero_energy_share, energy_kwh, peak_kw, duration_min, soc_gain, stop_reasons.",
+                          "site with a session in progress. group_by: none, connector, vehicle_model, hour_of_day or "
+                          "neighbours_busy (not for stop_reasons). metric: power_kw, power_requested_kw, voltage_v, "
+                          "current_a, soc_pct, module_temp_c, connector_temp_c, ambient_temp_c, humidity_pct, "
+                          "sessions, zero_energy_share, energy_kwh, peak_kw, duration_min, soc_gain, stop_reasons.",
     "list_events": "Returns reported component events (component, variable, value, severity, message id), filterable "
                    "and paged, with a count per kind.",
     "search_messages": "Returns raw protocol messages filtered by station, action, payload text, time, or delay between "
