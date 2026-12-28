@@ -3,7 +3,9 @@
 Uptime figures count an EV charger as fine when it reports "Available", even if drivers get half power or their sessions fail early.
 This project asks: can an AI agent, reading only the messages a charger sends over OCPP 2.0.1, find the cause, and how often is it right?
 
-Everything is simulated. The fault signatures are our assumptions about how such faults look, not field data.
+There are two tests, kept apart:
+- **Simulated faults.** Ten causes, where the answer is known exactly. The fault signatures are our assumptions about how such faults look.
+- **Recorded sessions from real chargers.** Public data from Korea, China and Switzerland. The question is simpler: was this charger failing that week?
 
 ## How it fits together
     cfi/sim     simulated charging stations, a week of sessions, one injected fault (or none)
@@ -37,7 +39,7 @@ Needs Python 3.12 or later, `uv`, and for the agent a signed-in `claude` command
 Use `--split test` for the held-out split. If `claude` says it is not logged in, add `--keep-config`; your account email address may
 then be visible to the agent.
 
-## Test result
+## Test on simulated faults
 66 cases the rules were not tuned on, 6 per cause, run once.
 
 | | agent (`claude-sonnet-5-6`) | rules tuned on dev | uptime only |
@@ -59,6 +61,28 @@ Limits of this result:
 
 Details, the eight wrong answers and costs: `docs/RESULTS_TEST.md`. Rules on dev: `docs/RESULTS_BASELINE.md`. Simulator: `docs/RESULTS_SIM.md`.
 
+## Test on recorded sessions from real chargers
+Each case is one charger's week next to five others, with the operator's stop reasons hidden. 120 cases from Jeju and Jiaxing, plan written first.
+
+| method | correct | Wilson 95% interval |
+|---|---|---|
+| Opus, asked once, with three facts about earlier weeks | 106/120 = 88.3% | 81 to 93 |
+| trained model (gradient boosting with history) | 105/120 = 87.5% | 80 to 92 |
+| Sonnet, asked once, with the same facts | 103/120 = 85.8% | 78 to 91 |
+| one fixed rule | 99/120 = 82.5% | 75 to 88 |
+| agent with tools (Sonnet), without the facts | 93/120 = 77.5% | 69 to 84 |
+| Sonnet, asked once, without the facts | 86/120 = 71.7% | 63 to 79 |
+
+**The main test, rule against agent, shows no clear difference** (p = 0.26). After correcting for the number of comparisons, no other method
+clearly beat the rule on these cases either. On all 929 labelled weeks from Jiaxing, the trained model found 92% of failing weeks and the rule 64%.
+
+The label is the operator's stop reason, not an engineer's finding, and unclear weeks were left out. All 17 methods, limits, sources and what
+went wrong: `docs/RESULTS_REAL.md`. The records are not in this repository; the results document names each source.
+
+    uv run python -m cfi.real.suite build --split dev        # after the raw files are in data/real
+    uv run --group ml python -m cfi.real.ml                  # trained models, practice periods only
+    uv run python -m cfi.real.leaks                          # does any single number give the answer away?
+
 ## Live charger (virtual so far)
 `cfi/live` lets the AI read one connected charger over OCPP 2.0.1: status, variables and log. It can propose a restart or taking the charger
 out of service, but nothing is sent until a person says yes. Only a virtual charger has been connected. See `docs/LIVE.md`.
@@ -71,12 +95,14 @@ brief before the next one started. The checks found real problems:
 - **Private details reached the agent.** It could see the account email address of whoever ran it. It now gets a short list of allowed settings
   and an empty config folder, with tests for both.
 - **A tool description was incomplete.** It did not name its grouping options, so 12 tool calls were refused in a trial. Naming them fixed it.
+- **Our own scoring favoured the agent.** Repeated citations counted as wrong, which made the rules look worse on evidence. Found and corrected
+  after the result was written up, with the first figure left in `docs/RESULTS_TEST.md`.
 - **A perfect score that was not real.** The rules got 88/88 on the cases they were tuned on, and 55/66 on new ones.
 
 The model, settings and statistical test were written down, and the code frozen, before the test cases were built (`docs/TEST_PLAN.md`).
 
 ## What it does not do
-- It does not read real chargers or a real central system.
+- It has not been connected to a real charger or a real central system. The real data are recorded files.
 - The tools used in the tests are read-only apart from submitting a diagnosis. Only `cfi/live` can change a charger, one approved action at a time.
 - It does not handle more than one fault at a station.
-- It does not show how either method would do on field data.
+- It does not name the cause of a fault in real records. They hold too little to check such an answer.

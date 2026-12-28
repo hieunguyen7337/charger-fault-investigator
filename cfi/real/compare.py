@@ -140,7 +140,8 @@ def compare(split: str) -> dict[str, Any]:
         if name == "jiaxing":
             strict = {case_id(w): strict_label(w.records) for w in labelled}
             left = [t for t in truths if strict[t["case_id"]] == t["cause"]]
-            entry["strict"] = {"dropped": len(truths) - len(left), "methods": {m: summary(left, g) for m, g in given.items()},
+            entry["strict"] = {"dropped": len(truths) - len(left), "methods": {
+                m: summary(left, {t["case_id"]: g[t["case_id"]] for t in left}) for m, g in given.items()},
                                "paired": {m: paired(left, g, given["rule"]) for m, g in given.items() if m != "rule"},
                                "population": population([(w, s) for w in labelled if (s := strict[case_id(w)])], scores)}
         entry["cases"] = [{"case_id": t["case_id"], "truth": t["cause"], "score": scores[t["case_id"]][SCORE],

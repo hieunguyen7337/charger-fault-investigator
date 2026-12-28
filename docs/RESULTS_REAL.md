@@ -1,0 +1,165 @@
+# Results on recorded sessions from real chargers
+
+Plan, written before the test periods were read: `docs/REAL_DATA_PLAN.md`. Each method answered every case once, on 28 and 29 December 2026.
+The question: with the operator's stop reasons hidden, can a method tell a charger that was failing that week from a healthy one?
+
+## Answer
+1. **Rule against agent: no clear difference.** On 120 cases the fixed rule got 99 and the agent 93 (exact McNemar p = 0.26).
+2. **No other method clearly beat the rule on those cases either.** The best got 106 (Opus, asked once with facts about earlier weeks).
+   Before correcting for 15 comparisons p was 0.065, after it 0.79.
+3. **What a language model is told mattered more than which one it is.** Three lines of facts about earlier weeks took Sonnet from 86 to 103 and Haiku
+   from 87 to 100. Between Haiku, Sonnet, Opus and Gemini Helium with the same facts, the range was 100 to 106.
+4. **A trained model is worth it where there is local history.** On all 929 labelled Jiaxing weeks it found 641 of 695 failing weeks
+   and the rule 443, for 12 and 4 false alarms among 234 healthy ones. In Jeju the two did equally well.
+5. **Some failures cannot be seen in this data.** 8 of the 60 failing cases were missed by all nine methods compared. At most 1 session in
+   20 of those weeks ended early, so start, end and energy look normal.
+
+Points 3 to 5 rest on comparisons chosen after the scores were seen (`python -m cfi.real.after`). They explain the result. They are not tests of it.
+
+## Which method to use
+| need | choice | why |
+|---|---|---|
+| no history from these chargers | the rule | free, instant, explainable, and nothing clearly beat it on the 120 cases |
+| labelled history from the same operator | trained model | found 92% of failing weeks in Jiaxing against 64%, at no cost per case |
+| a written reason for a person | one question to a language model, with facts about earlier weeks | about as good as the trained model on these cases, about USD 0.01 each with Sonnet |
+| questions that need looking around in the records | agent with tools | no gain on these simple records, at about USD 0.08 a case; see EPFL below for richer ones |
+
+## Tables
+<!-- tables: begin -->
+### The main test: rule against agent
+
+| set | method | correct | 95% interval | faults found | healthy cleared | unsure | missing |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Jeju | rule | 53/60 = 88.3% | 78 to 94 | 23/30 | 30/30 | 0 | 0 |
+| Jeju | agent | 49/60 = 81.7% | 70 to 89 | 19/30 | 30/30 | 0 | 0 |
+| Jiaxing | rule | 46/60 = 76.7% | 65 to 86 | 17/30 | 29/30 | 0 | 0 |
+| Jiaxing | agent | 44/60 = 73.3% | 61 to 83 | 15/30 | 29/30 | 0 | 0 |
+| EPFL | rule | 20/31 = 64.5% | 47 to 79 | 4/15 | 16/16 | 0 | 0 |
+| EPFL | agent | 31/31 = 100.0% | 89 to 100 | 15/15 | 16/16 | 0 | 0 |
+
+Jeju and Jiaxing together: the agent alone was right on 7 cases, the rule alone on 13. Exact McNemar p = 0.263.
+
+### Every method on the same 120 cases
+
+| method | kind | correct | 95% interval | Jeju | Jiaxing | faults found | healthy cleared | against the rule | p | p, corrected |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| opus-informed | asked once | 106/120 = 88.3% | 81 to 93 | 53/60 | 53/60 | 49/60 | 57/60 | +9 -2 | 0.065 | 0.785 |
+| logistic | trained | 105/120 = 87.5% | 80 to 92 | 52/60 | 53/60 | 47/60 | 58/60 | +11 -5 | 0.210 | 1.000 |
+| boosting-history | trained | 105/120 = 87.5% | 80 to 92 | 52/60 | 53/60 | 47/60 | 58/60 | +10 -4 | 0.180 | 1.000 |
+| sonnet-informed-ml | mixed | 104/120 = 86.7% | 79 to 92 | 53/60 | 51/60 | 48/60 | 56/60 | +9 -4 | 0.267 | 1.000 |
+| vote | mixed | 104/120 = 86.7% | 79 to 92 | 52/60 | 52/60 | 46/60 | 58/60 | +8 -3 | 0.227 | 1.000 |
+| sonnet-informed | asked once | 103/120 = 85.8% | 78 to 91 | 53/60 | 50/60 | 46/60 | 57/60 | +9 -5 | 0.424 | 1.000 |
+| boosting | trained | 103/120 = 85.8% | 78 to 91 | 51/60 | 52/60 | 47/60 | 56/60 | +11 -7 | 0.481 | 1.000 |
+| gate-sonnet-informed | mixed | 103/120 = 85.8% | 78 to 91 | 52/60 | 51/60 | 47/60 | 56/60 | +9 -5 | 0.424 | 1.000 |
+| gate-agent | mixed | 103/120 = 85.8% | 78 to 91 | 51/60 | 52/60 | 45/60 | 58/60 | +10 -6 | 0.454 | 1.000 |
+| gemini-helium-informed | asked once | 102/120 = 85.0% | 78 to 90 | 51/60 | 51/60 | 52/60 | 50/60 | +12 -9 | 0.664 | 1.000 |
+| haiku-informed | asked once | 100/120 = 83.3% | 76 to 89 | 48/60 | 52/60 | 48/60 | 52/60 | +9 -8 | 1.000 | 1.000 |
+| rule | fixed rule | 99/120 = 82.5% | 75 to 88 | 53/60 | 46/60 | 40/60 | 59/60 |  |  |  |
+| agent | agent with tools | 93/120 = 77.5% | 69 to 84 | 49/60 | 44/60 | 34/60 | 59/60 | +7 -13 | 0.263 |  |
+| boosting-jeju-only | trained | 93/120 = 77.5% | 69 to 84 | 51/60 | 42/60 | 33/60 | 60/60 | +4 -10 | 0.180 | 1.000 |
+| haiku | asked once | 87/120 = 72.5% | 64 to 80 | 45/60 | 42/60 | 34/60 | 53/60 | +5 -17 | 0.017 | 0.220 |
+| sonnet | asked once | 86/120 = 71.7% | 63 to 79 | 45/60 | 41/60 | 27/60 | 59/60 | +4 -17 | 0.007 | 0.101 |
+| gemini-neon-informed | asked once | 64/120 = 53.3% | 44 to 62 | 49/60 | 15/60 | 30/60 | 34/60 | +3 -38 | under 0.001 | under 0.001 |
+
+### Every labelled charger-week, at the real rate of failing weeks
+
+| set | method | failing weeks found | false alarms | alarms that were right | ROC AUC |
+| --- | --- | --- | --- | --- | --- |
+| Jeju | rule | 64/78 = 82% | 141/3062 = 4.6% | 31% |  |
+| Jeju | logistic | 62/78 = 79% | 160/3062 = 5.2% | 28% | 0.924 |
+| Jeju | boosting | 61/78 = 78% | 127/3062 = 4.1% | 32% | 0.920 |
+| Jeju | boosting-history | 62/78 = 79% | 113/3062 = 3.7% | 35% | 0.921 |
+| Jeju | boosting-jeju-only | 61/78 = 78% | 57/3062 = 1.9% | 52% | 0.925 |
+| Jiaxing | rule | 443/695 = 64% | 4/234 = 1.7% | 99% |  |
+| Jiaxing | logistic | 614/695 = 88% | 11/234 = 4.7% | 98% | 0.969 |
+| Jiaxing | boosting | 638/695 = 92% | 18/234 = 7.7% | 97% | 0.969 |
+| Jiaxing | boosting-history | 641/695 = 92% | 12/234 = 5.1% | 98% | 0.976 |
+| Jiaxing | boosting-jeju-only | 412/695 = 59% | 4/234 = 1.7% | 99% | 0.930 |
+
+### Jiaxing with the stricter label (17 cases dropped)
+
+| method | correct | 95% interval | faults found | healthy cleared | p against the rule, not corrected |
+| --- | --- | --- | --- | --- | --- |
+| haiku-informed | 39/43 = 90.7% | 78 to 96 | 11/13 | 28/30 | 0.688 |
+| opus-informed | 39/43 = 90.7% | 78 to 96 | 12/13 | 27/30 | 0.688 |
+| logistic | 39/43 = 90.7% | 78 to 96 | 11/13 | 28/30 | 0.727 |
+| boosting-history | 39/43 = 90.7% | 78 to 96 | 11/13 | 28/30 | 0.727 |
+| gate-agent | 39/43 = 90.7% | 78 to 96 | 11/13 | 28/30 | 0.727 |
+| vote | 39/43 = 90.7% | 78 to 96 | 11/13 | 28/30 | 0.688 |
+| sonnet-informed | 38/43 = 88.4% | 76 to 95 | 11/13 | 27/30 | 1.000 |
+| rule | 37/43 = 86.0% | 73 to 93 | 8/13 | 29/30 |  |
+| agent | 37/43 = 86.0% | 73 to 93 | 8/13 | 29/30 | 1.000 |
+| sonnet | 37/43 = 86.0% | 73 to 93 | 8/13 | 29/30 | 1.000 |
+| sonnet-informed-ml | 37/43 = 86.0% | 73 to 93 | 11/13 | 26/30 | 1.000 |
+| boosting | 37/43 = 86.0% | 73 to 93 | 11/13 | 26/30 | 1.000 |
+| gate-sonnet-informed | 37/43 = 86.0% | 73 to 93 | 11/13 | 26/30 | 1.000 |
+| gemini-helium-informed | 36/43 = 83.7% | 70 to 92 | 12/13 | 24/30 | 1.000 |
+| haiku | 35/43 = 81.4% | 67 to 90 | 7/13 | 28/30 | 0.727 |
+| boosting-jeju-only | 35/43 = 81.4% | 67 to 90 | 5/13 | 30/30 | 0.688 |
+| gemini-neon-informed | 11/43 = 25.6% | 15 to 40 | 2/13 | 9/30 | under 0.001 |
+
+### Does the agent repeat itself?
+
+| set | all three runs gave the same label | missing answers |
+| --- | --- | --- |
+| Jeju | 9/10 | 0 |
+| Jiaxing | 9/10 | 0 |
+
+### Cost and speed
+
+| method | cases | USD at list price | seconds per case | asked again after an error | still an error |
+| --- | --- | --- | --- | --- | --- |
+| agent | 120 | 9.20 | 21.6 | 0 | 0 |
+| haiku | 120 | 0.13 | 7.8 | 0 | 0 |
+| sonnet | 120 | 1.47 | 5.5 | 0 | 0 |
+| haiku-informed | 120 | 0.17 | 10.3 | 0 | 0 |
+| sonnet-informed | 120 | 1.40 | 4.6 | 0 | 0 |
+| opus-informed | 120 | 2.76 | 4.4 | 0 | 0 |
+| gemini-helium-informed | 120 | not reported | 45.2 | 0 | 0 |
+| gemini-neon-informed | 120 | not reported | 63.5 | 101 | 49 |
+| sonnet-informed-ml | 120 | 1.36 | 4.2 | 0 | 0 |
+<!-- tables: end -->
+
+How to read them: "unsure" is `insufficient_evidence`. It counts as not correct, but not as a false alarm. The corrected p allows for the
+number of comparisons (Holm). Method names are explained in the plan.
+
+## EPFL: real power data with a fault we added
+The agent got 31 of 31 and the simulator's rules 20 of 31 (agent alone right on 11, rules alone on 0, p = 0.001). The records are a real
+station's, but the lost power module is ours. So this shows that the agent can use minute-by-minute power data where fixed thresholds
+from another setting fail. It does not show that it finds real lost modules.
+
+## Follow-up figures
+| question | figure |
+|---|---|
+| trained model minus rule, every labelled week, mean of faults found and healthy cleared | Jeju -0.8 points (95%: -3.5 to +0.6), Jiaxing +12.5 points (+9.5 to +16.0) |
+| same model with and without the three facts, 120 cases | Sonnet: 19 cases better, 2 worse. Haiku: 19 better, 6 worse |
+| share of early-ended sessions in the 8 cases everyone missed | 0 to 5.3% |
+| trained on Jeju alone, used in Jiaxing | found 412 of 695, fewer than the rule's 443: training did not carry over |
+
+The intervals redraw whole chargers (1,000 times), because weeks of the same charger are alike.
+
+## Limits
+- The label is the operator's stop reason, not an engineer's finding. Two Jiaxing causes may be the car's side; the stricter table drops them.
+- In Jiaxing 2,960 of 3,889 weeks were neither clearly failing nor clean, and were left out (Jeju: 902 of 4,042). Real use would meet them.
+- Healthy weeks here had no abnormal ending at all, so they are cleaner than an average good week.
+- In Jeju, failing weeks are rare. About two of three alarms from the rule were wrong (31% right). The best trained model there reached 52%.
+- The same chargers can be in the practice and test periods. The trained models get no charger identity, but chargers have habits.
+- 120 cases can show a gap of about 10 points or more. Smaller real differences would look like "no clear difference".
+- The agent was not given the three facts, because it was frozen before they were written. Its comparison with the "informed" methods is not fair to it.
+- DC fast chargers only. On Jeju's three-phase AC chargers (2021, practice data) the rule did worse than chance and a trained model reached
+  a ROC AUC of only 0.72, against 0.95 for DC. Sessions with a charger error there mostly delivered a normal amount of energy.
+
+## What went wrong during the run
+- **Gemini Neon is missing 49 of 120 answers.** To save time it was restarted with more calls at once, which used up the account's allowance. The
+  refused calls never reached the model. By the plan they count as missing, so its row is not a measure of the model. On the 71
+  cases it did answer it got 64, the rule 61 and Gemini Helium 63. The two calls in progress at the restart were asked again.
+- The main test was scored while Gemini Neon was still running. All methods and prompts were locked by then (tag `real-methods-freeze`).
+- The first scoring counted "unsure" and "missing" in the stricter table over all Jiaxing cases, not only those kept. Fixed; no other figure changed.
+
+## Sources
+- Jeju sessions: data.go.kr 15109706, no restriction on use.
+- Jiaxing sessions: doi 10.6084/m9.figshare.28182251.v3, CC BY 4.0. Paper: Europe PMC PMC12003694.
+- EPFL station: github.com/DESL-EPFL, MIT.
+- What each operator code means and how sure we are: `taxonomy/`. No engineer has checked it yet.
+
+Answers per case are in `results/real/`. The raw records are not in this repository.
