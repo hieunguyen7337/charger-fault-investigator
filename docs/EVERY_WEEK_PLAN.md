@@ -115,6 +115,30 @@ of the chargers are flagged each week:
 - A failing week without short or empty sessions cannot be seen from start, end and energy.
 - The candidate was picked after the first test had been scored, with practice records. That is allowed here only because the data will be new.
 
+## Addendum, 29 December 2026: a better candidate
+No data had been chosen or opened when this was written. The **session model** (`cfi/real/sessions.py`) takes the every-week model's place as the
+candidate, and "the model" above now means it. The every-week model is still reported. The measure, the 10% and the bar to beat do not change.
+
+- **What it does.** It learns which single sessions the operator booked as a charger fault, and a week's score is the expected share of them.
+  So it learns from about 140,000 sessions and not from about 2,600 weeks.
+- **Inputs.** Start, end and energy; short or empty sessions nearby in time, at this charger and at the rest of the site; what the same customer
+  account did next and usually does; seconds between order and start. Never the stop reason, the account number or anything after that Sunday.
+- **If a source has no accounts or order times,** those inputs are left out, as in Jeju.
+
+Practice (`python -m cfi.real.sessions --source jiaxing` or `jeju`), 10% of the chargers flagged each week. Jiaxing without the 20 chargers held back for the other project:
+
+| situation | source | dead share: alarms right | session model: alarms right | more failing weeks found, 95% interval |
+|---|---|---|---|---|
+| new charger | Jiaxing | 64.2% | 78.5% | +6.4 points (0.0 to +13.6) |
+| later weeks | Jiaxing | 66.2% | 78.8% | +6.3 (-3.2 to +17.0) |
+| new charger | Jeju | 14.6% | 14.1% | -2.5 (-11.5 to +4.0) |
+| later weeks | Jeju | 17.6% | 17.4% | -1.2 (-13.3 to +11.1) |
+
+- **Promising in Jiaxing, nothing in Jeju.** Jeju has no accounts, few failing weeks, and the ranking already finds over 80% of them.
+- **This is not a win yet.** The inputs were picked while looking at these figures, among about a dozen sets, and the best of many tries is flattered. No interval is clearly above zero.
+- Weather and payment time were tried and added nothing. Order time helped. It may partly show chargers whose clock is wrong.
+- Checked for give-aways: with everything after three chosen Sundays deleted, all inputs up to then stayed identical.
+
 ## What the review changed
 The first draft (commit `46bc2bd`) let the rule set the number of alarms, asked for a gain of 5 points before calling the model worth using, and redrew
 chargers only. The review showed that the first decides who leads, that the second fails half the time even when the true gain is 5 points, and that

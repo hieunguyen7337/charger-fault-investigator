@@ -122,3 +122,25 @@ def test_interval_redraws_weeks_as_well_as_chargers():
     when = [1, 2] * 10
     out = ranked.gain(np.array([w == 1 for w in when]), np.zeros(20, bool), np.ones(20, bool), [str(i // 2) for i in range(20)], when, 400)
     assert out["gain"] == 0.5 and out["sd_chargers"] == 0.0 and (out["low"], out["high"]) == (0.0, 1.0)
+
+
+def test_session_inputs_use_no_later_week_and_no_outcome():
+    sessions = pytest.importorskip("cfi.real.sessions", reason="needs the ml dependency group")
+    np = pytest.importorskip("numpy")
+    make = lambda i, hour, dead, outcome="ok": sessions.Session(
+        rec("ab"[i % 2], hour, 1.0 if dead else 30.0, 0.0 if dead else 15.0, outcome), "uvw"[i % 3], "s", 5.0)
+    early = [make(i, 3 * i, i % 4 == 0) for i in range(50)]  # Monday to Sunday
+    late = [make(i, 170 + 3 * i, True) for i in range(20)]
+    changed = [make(i, 3 * i, i % 4 == 0, "charger") for i in range(50)]
+    alone, more, other = (sessions.describe(s) for s in (early, early + late, changed))
+    for name in alone:
+        np.testing.assert_array_equal(alone[name], more[name][:50], err_msg=name)
+        np.testing.assert_array_equal(alone[name], other[name], err_msg=name)
+
+
+def test_a_driver_who_moves_to_the_next_charger_is_seen():
+    sessions = pytest.importorskip("cfi.real.sessions", reason="needs the ml dependency group")
+    f = sessions.describe([sessions.Session(rec("a", 0, 1.0, 0.0), "u", "s"), sessions.Session(rec("b", 0.1), "u", "s"),
+                           sessions.Session(rec("b", 30), "u", "s")])
+    assert f["again_else"].tolist() == [1, 0, 0] and f["again_here"].tolist() == [0, 0, 0]
+    assert f["came_from_dead"].tolist() == [0, 1, 0] and f["again_kwh"][0] == 15.0
