@@ -13,8 +13,9 @@ import re
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta
+from pathlib import Path
 from statistics import median
-from typing import Any
+from typing import Any, Callable
 
 from cfi.eval.common import REPO, read_json, write_json
 from cfi.real.epfl import RATED_KW, YEARS, Minute, by_week, load
@@ -81,19 +82,22 @@ def stretches(week: list[Minute], rules: Station) -> list[dict[str, Any]]:
     return sorted(out, key=lambda s: (-s["lost"], s["from"], s["plug"]))
 
 
-def page(alarm: str, week: list[Minute], rules: Station, healthy: list[dict[str, Any]], others: list[list[Minute]]) -> str:
-    """Everything the rules work out, in words. `healthy` holds what they saw in the other weeks, `others` those weeks."""
-    usual = [sum(s["lost"] for s in stretches(w, rules)) for w in others]
-    seen, found = rules.look(week), stretches(week, rules)
-    fits, known = seen["fits"], [c for c in FAULTS if c in seen["fits"]]
-    best = min(known, key=fits.get)
+def losses(week: list[Minute], rules: Station, others: list[list[Minute]]) -> list[str]:
+    usual, found = [sum(s["lost"] for s in stretches(w, rules)) for w in others], stretches(week, rules)
     span = lambda s: f"{s['from']:%d %b %H:%M}" + (f" to {s['to']:%H:%M}" if s["minutes"] > 1 else "")
-    lines = [f"ALARM: {ALARMS[alarm]}.", "",
-             "Power due is what the car asked for, or its share of the rating if that is less. All figures compare it with the power given.", "",
+    lines = ["Power due is what the car asked for, or its share of the rating if that is less. All figures compare it with the power given.", "",
              f"The {STRETCHES} stretches that lost the most energy (of {len(found)}, together {sum(s['lost'] for s in found):.0f} kWh short; "
              f"in the other weeks {min(usual):.0f} to {max(usual):.0f} kWh, mostly around {median(usual):.0f}):"]
-    lines += [f"- plug {s['plug']}, {span(s)}, {s['minutes']} min, starting {s['after']} min into the session: {s['given']:.0f} kW given, {s['due']:.0f} kW due, {s['lost']:.1f} kWh short. "
-              f"A second car was charging for {s['shared']} of these minutes." for s in found[:STRETCHES]]
+    return lines + [f"- plug {s['plug']}, {span(s)}, {s['minutes']} min, starting {s['after']} min into the session: {s['given']:.0f} kW given, {s['due']:.0f} kW due, {s['lost']:.1f} kWh short. "
+                    f"A second car was charging for {s['shared']} of these minutes." for s in found[:STRETCHES]]
+
+
+def page(alarm: str, week: list[Minute], rules: Station, healthy: list[dict[str, Any]], others: list[list[Minute]]) -> str:
+    """Everything the rules work out, in words. `healthy` holds what they saw in the other weeks, `others` those weeks."""
+    seen = rules.look(week)
+    fits, known = seen["fits"], [c for c in FAULTS if c in seen["fits"]]
+    best = min(known, key=fits.get)
+    lines = [f"ALARM: {ALARMS[alarm]}.", "", *losses(week, rules, others)]
     lines += ["", "Mean gap between power given and due | this week | middle of the other weeks | highest of them"]
     for k, name in PARTS.items():
         if k in seen["parts"]:
@@ -138,7 +142,7 @@ def build() -> list[dict[str, Any]]:
     cases += [{"group": "C", "kind": "no_fault", "alarm": a, "monday": w, "week": weeks[w]} for a, w in zip(planted, quiet)]
     out = []
     for c in cases:
-        rules, healthy = judges[c["monday"]]
+        rules, healthy, _ = judges[c["monday"]]
         cid = f"{c['group']}-{c['monday']:%m%d}"
         out.append({"id": cid, **{k: c[k] for k in ("group", "kind", "alarm")}, "page": page(c["alarm"], c["week"], rules, healthy, [v for w, v in weeks.items() if w != c["monday"]])})
     return out
@@ -162,21 +166,24 @@ def parse(reply: str) -> dict[str, Any] | None:
     return None
 
 
-def read(cases: list[dict[str, Any]], budget: float, jobs: int) -> None:
-    """Groups B and C. An error is asked again, twice at most; a wrong answer never."""
-    todo = [c for c in cases if c["group"] in "BC"]
+def read_pages(todo: list[tuple[Path, str]], parse: Callable[[str], dict[str, Any] | None], budget: float, jobs: int) -> None:
+    """Folder and question of each page. An error is asked again, twice at most; a wrong answer never."""
+    result = lambda out: read_json(out / "result.json")
     for _ in range(ATTEMPTS):
         for at in range(0, len(todo), jobs):
-            results = [r for c in todo if (r := read_json(ROOT / "template" / c["id"] / "result.json"))]
-            spent = sum(r.get("spent_usd") or 0 for r in results)
-            last = {c["id"]: read_json(ROOT / "template" / c["id"] / "result.json") for c in todo[at:at + jobs]}
-            batch = [c for c in todo[at:at + jobs] if not (r := last[c["id"]]) or r["status"] == "error" and r["attempts"] < ATTEMPTS]
+            spent = sum(r.get("spent_usd") or 0 for out, _ in todo if (r := result(out)))
+            batch = [(out, text) for out, text in todo[at:at + jobs] if not (r := result(out)) or r["status"] == "error" and r["attempts"] < ATTEMPTS]
             if batch and spent + 0.08 * len(batch) > budget:
                 print(f"stopped: USD {spent:.2f} spent, limit {budget:g}")
                 return
             with ThreadPoolExecutor(jobs) as pool:
-                list(pool.map(lambda c: ask(WHO[READER], question(c["id"], c["page"])[0], ROOT / "template" / c["id"], read=parse), batch))
+                list(pool.map(lambda t: ask(WHO[READER], t[1], t[0], read=parse), batch))
     print("every page read")
+
+
+def read(cases: list[dict[str, Any]], budget: float, jobs: int) -> None:
+    """Groups B and C."""
+    read_pages([(ROOT / "template" / c["id"], question(c["id"], c["page"])[0]) for c in cases if c["group"] in "BC"], parse, budget, jobs)
 
 
 def score(cases: list[dict[str, Any]]) -> dict[str, Any]:

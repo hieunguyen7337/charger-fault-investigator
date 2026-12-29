@@ -94,8 +94,9 @@ def build(weeks: Weeks, habit: Habits, target: Path) -> tuple[list[dict[str, Any
     return truths, made
 
 
-def fitted(weeks: Weeks, habit: Habits, jobs: int) -> dict[datetime, tuple[Station, list[dict[str, Any]]]]:
-    """As in `station.main`: for each week, rules whose limits never saw it, and what they saw in the other weeks as measured."""
+def fitted(weeks: Weeks, habit: Habits, jobs: int) -> dict[datetime, tuple[Station, list[dict[str, Any]], list[tuple[str, dict[str, Any]]]]]:
+    """As in `station.main`: for each week, rules whose limits never saw it, and what they saw in the other weeks
+    as measured and in the examples of known faults."""
     usual = {k: Station([w for o, w in weeks.items() if o != k]).usual for k in weeks}
     todo = [("no_fault", "", k, w, habit, usual[k]) for k, w in weeks.items()]
     todo += [(c, f"practice-{s}", k, w, habit, usual[k]) for c in FAULTS for k, w in weeks.items() for s in range(3)]
@@ -105,12 +106,13 @@ def fitted(weeks: Weeks, habit: Habits, jobs: int) -> dict[datetime, tuple[Stati
     for monday in weeks:
         others = [(c, v) for c, k, v in seen if k != monday and v]
         healthy = [v for c, v in others if c == "no_fault"]
-        out[monday] = Station(usual=usual[monday]).fit(healthy, [(c, v) for c, v in others if c in FAULTS]), healthy
+        known = [(c, v) for c, v in others if c in FAULTS]
+        out[monday] = Station(usual=usual[monday]).fit(healthy, known), healthy, known
     return out
 
 
 def rules_answer(weeks: Weeks, habit: Habits, truths: list[dict[str, Any]], made: dict[str, list[Minute]], jobs: int) -> dict[str, str]:
-    judges = {f"{k:%F}": rules for k, (rules, _) in fitted(weeks, habit, jobs).items()}
+    judges = {f"{k:%F}": rules for k, (rules, *_) in fitted(weeks, habit, jobs).items()}
     return {t["case_id"]: judges[t["monday"]].decide(judges[t["monday"]].look(made[t["case_id"]])) for t in truths}
 
 
