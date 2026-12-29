@@ -157,7 +157,8 @@ get 29 of the same 31 right: every lost module, and 14 of 16 healthy weeks. Agai
 there is no clear difference. This is a look back at cases that had been scored before, not a new test (`python -m cfi.real.station --look-back`).
 What the agent did do is reach its result without anyone writing rules for the station.
 The added fault also had a flaw: in 5 of the 15 faulty cases both plugs showed exactly the same power in 6 or more minutes, which happened in no healthy case. A search of the
-agent's written reasons found none that mention it, but that does not prove it had no effect. What comes next: `docs/STATION_PLAN.md`.
+agent's written reasons found none that mention it, but that does not prove it had no effect. 
+A follow-up with more kinds of fault stopped in practice: the agent got 19 of 24 and the rules 22 (`docs/STATION_PLAN.md`).
 
 ## Follow-up figures
 | question | figure |

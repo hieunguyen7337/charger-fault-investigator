@@ -127,7 +127,7 @@ def ask(budget: float, batch: int, keep_config: bool) -> None:
     root = run_dir("agent", NAME, SPLIT)
     for limit in range(batch, len(truths) + batch, batch):
         report, results = score(), [r for t in truths if (r := read_json(root / t["case_id"] / "result.json"))]
-        if why := stop_reason(results, report["agent_wrong"], report["right"]["rule"], len(truths), budget, batch):
+        if why := stop_reason(results, report["agent_wrong"], report["rules_on_all"], len(truths), budget, batch):
             print("stopped:", why)
             return
         run_split(folder(NAME, SPLIT), root, DEFAULT_COMMAND, batch, limit, model="claude-sonnet-5-6", keep_config=keep_config,
@@ -136,7 +136,10 @@ def ask(budget: float, batch: int, keep_config: bool) -> None:
 
 
 def score() -> dict[str, Any]:
-    truths = load_truth(truth_path(NAME, SPLIT))
+    """Over the cases the agent was asked. `rules_on_all` covers every case, asked or not."""
+    every, root = load_truth(truth_path(NAME, SPLIT)), run_dir("agent", NAME, SPLIT)
+    by_rules = answers("rule", NAME, SPLIT, every)
+    truths = [t for t in every if (root / t["case_id"] / "result.json").exists()]
     given = {who: answers(who, NAME, SPLIT, truths) for who in ("rule", "agent")}
     right = {who: {t["case_id"]: g[t["case_id"]] == t["cause"] for t in truths} for who, g in given.items()}
     rows: dict[str, Counter] = {}
@@ -144,13 +147,12 @@ def score() -> dict[str, Any]:
         rows.setdefault(t["kind"], Counter()).update({"cases": 1, **{w: int(r[t["case_id"]]) for w, r in right.items()}})
     a = sum(right["agent"][c] and not right["rule"][c] for c in right["rule"])
     b = sum(right["rule"][c] and not right["agent"][c] for c in right["rule"])
-    root = run_dir("agent", NAME, SPLIT)
     results = [r for t in truths if (r := read_json(root / t["case_id"] / "result.json"))]
     # An error is not an answer: it may be asked again, twice at most. Everything else that is not right is wrong.
     wrong = sum(r["status"] != "error" and not right["agent"][r["case_id"]] for r in results)
-    return {"cases": len(truths), "right": {w: sum(r.values()) for w, r in right.items()},
+    return {"cases": len(every), "rules_on_all": sum(by_rules[t["case_id"]] == t["cause"] for t in every), "right": {w: sum(r.values()) for w, r in right.items()},
             "false_alarms": {w: sum(g[t["case_id"]] != "no_fault" for t in truths if t["cause"] == "no_fault") for w, g in given.items()},
-            "agent_only": a, "rules_only": b, "p": mcnemar(a, b), "go_on": a - b >= AHEAD, "asked": len(results), "agent_wrong": wrong, "kinds": {k: dict(v) for k, v in rows.items()},
+            "agent_only": a, "rules_only": b, "p": mcnemar(a, b), "go_on": len(truths) == len(every) and a - b >= AHEAD, "asked": len(results), "agent_wrong": wrong, "kinds": {k: dict(v) for k, v in rows.items()},
             "status": dict(Counter(r["status"] for r in results)), "cost_usd": round(sum(r.get("cost_usd") or 0 for r in results), 2),
             "answers": [{**{k: t[k] for k in ("case_id", "kind", "monday")}, **{w: g[t["case_id"]] for w, g in given.items()}} for t in truths]}
 

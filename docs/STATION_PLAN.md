@@ -109,3 +109,22 @@ With all six labels to choose from the rules get 24: 3 lost modules and 4 health
 - **The cost estimate was wrong.** The first four cases cost USD 0.27 each and not 0.12, because the agent looks things up twice as often. All 70 would cost about USD 19, and the check about USD 45.
 - The rules get 61 of the 70, so the agent needs 66. Written before any of its answers was looked at: **we stop at its fifth wrong answer**, because it can then no longer reach 66, or when the
   approved USD 8 is nearly spent.
+
+## Result of the practice run: we do not go on
+Run on 29 December 2026 (`python -m cfi.real.station_agent score`). It stopped by the rule above after 24 of the 70 cases, at USD 4.31. **The check (steps 4 and 5) is not run**, and no unforeseen faults are written.
+
+| the 24 cases that were asked | cases | agent right | rules right |
+|---|---|---|---|
+| known faults | 8 | 7 | 8 |
+| unforeseen examples | 12 | 9 | 12 |
+| healthy weeks | 4 | 3 | 2 |
+| **all** | **24** | **19** | **22** |
+
+The agent alone was right on 1 and the rules alone on 4 (exact McNemar p = 0.375). So this does **not** show that the rules are better, only that the agent could no longer reach the lead we asked for.
+- **Three of its five misses were one kind**: a car that stays at half power after the other car has left. In two of them it saw this and put it down to normal sharing.
+  Our task text says that sharing between two cars is normal, which may have pushed it that way.
+- **One miss is debatable.** It called the healthy week of 21 November 2022 a fault because the records stop on 24 November. They do stop, and so do those of 23 May 2022 (on 26 May). We do not know why.
+  Without that miss it would have had 4 wrong in 23 and would have needed all 46 others right.
+- **The comparison leans towards the rules.** They were tuned on these weeks and on these three kinds of unforeseen fault, though not on these draws. How they do on faults that nobody had in mind stays unknown.
+- The 24 cases cost USD 0.18 each on average, so the first four were dear ones. All 70 would have cost about USD 13 and the check about USD 30.
+- The first four cases were asked twice, because the sign-in failed the first time. Those attempts gave no answer and cost nothing.
