@@ -86,3 +86,6 @@ Approved by the owner on 29 December 2026, for at most USD 6 of paid questions. 
 **Also in its favour or not, we cannot tell:** the new kinds are written by the same family of AI that judges them.
 
 The chances stay those of the station plan: about 45% for a clear gain if the AI is really right in 94% of cases and the rules in 87%.
+
+**Built before anything was asked:** 143 cases, because the lost module changed too little in the week of 10 April 2023. The four new kinds are in `docs/NEW_FAULTS.md`.
+Fingerprint of `runs/page-check/cases.json` with every page and every answer of the rules (SHA-256): `d992a4729bb272be8a0c247609ce80dbef3f8392dfcdad2de0c1b2c140a5d8cc`.
