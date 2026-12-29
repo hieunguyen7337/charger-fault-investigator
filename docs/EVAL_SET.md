@@ -23,6 +23,8 @@ A label is **firm** if it stays the same when all of these are assumed at once:
 Otherwise it is **borderline**, with the reason noted per case. Every score is given for all cases, firm ones and borderline ones.
 **Never quote the firm figure alone.** Firm failing weeks have more failed sessions, so they are also easier to see.
 
+**Not comparable with the forecast project.** By its own account, the other project that uses the Jiaxing records counts neither disputed reason as a charger fault. Its scores and ours answer different questions.
+
 ## Checks at every build
 No case twice, no two cases with the same sessions, and the label is the one the methods are scored on. `tests/test_bench.py` checks the grading.
 
