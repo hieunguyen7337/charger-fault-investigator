@@ -24,6 +24,7 @@ A search of public pages on 29 December 2026 found no source whose own descripti
 | source | what stands in the way |
 |---|---|
 | EV WATTS, United States ([record](https://api.datacite.org/dois/10.15483/1970735)) | large, and [the project's paper](https://www.clearesult.com/sites/default/files/2024-05/EV-WATTS_White-Paper_Charging-Station-Reliability.pdf) describes an `ended_by` code. We could not confirm that the public release has it. The paper says about 80% of its public sessions lack the code. The download needs a free account, and we found no stated licence |
+| ChargePlace Scotland (added 30 December 2026) | found later: sessions plus separate fault tickets, so it does not fit this plan's label. It has a plan of its own, `docs/SCOTLAND_PLAN.md` |
 | New York City chargers ([record](https://data.cityofnewyork.us/api/views/kj7g-u4gp.json)) | its `Invalidity Reason` says things like "no energy dispensed". That is a symptom and not a cause, and it is what our methods measure, so they would be scored against themselves |
 
 ## Entry conditions, checked on the publisher's description only
