@@ -99,3 +99,7 @@ A second AI session tried to break the first draft (commit `fb5e2d2`), with 2022
 - **The main measure could be won by a trick**, because known faults did not count.
 - **The rules could be better.** They now check what a named fault leaves unexplained in each part of the week.
 - The tests for chance ignored that cases of one kind are alike. Hence the four conditions, and a claim about these kinds only.
+
+## Look back, after the freeze (step 2)
+Rules made for this station: 29 of the 31 old cases right with the labels of that test (15 of 15 lost modules, 14 of 16 healthy). The agent had 31 and the simulator's rules 20.
+With all six labels to choose from the rules get 24: 3 lost modules and 4 healthy weeks are called `other_fault`. Nothing was changed afterwards.

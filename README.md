@@ -92,6 +92,9 @@ test of the agent is on hold are in `docs/REPAIR_LIST_PLAN.md`.
 
     uv run --group ml python -m cfi.real.repair --source jiaxing --week 2020-10-12
 
+On minute-by-minute power from one Swiss station, with a fault we added, the agent got 31 of 31 cases right. Rules made for that station got
+29, so there is no clear difference there either. The next test asks about faults that nobody wrote a rule for: `docs/STATION_PLAN.md`.
+
 ## Live charger (virtual so far)
 `cfi/live` lets the AI read one connected charger over OCPP 2.0.1: status, variables and log. It can propose a restart or taking the charger
 out of service, but nothing is sent until a person says yes. Only a virtual charger has been connected. See `docs/LIVE.md`.

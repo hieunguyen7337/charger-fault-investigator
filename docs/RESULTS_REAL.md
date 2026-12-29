@@ -23,7 +23,7 @@ Points 3 to 5, and the correction, rest on comparisons chosen after the scores w
 | flag failing chargers | the rule | free, instant, explainable, and nothing clearly beat it, on the 120 cases or on every week |
 | labelled history from the same chargers | not the trained model as built | it was taught on clear weeks only and flags 61% of the unclear ones; taught on every week it was no better in practice than a plain ranking (`docs/EVERY_WEEK_PLAN.md`) |
 | a written reason for a person | one question to a language model, with facts about earlier weeks | about as good as the trained model on these cases, about USD 0.01 each with Sonnet |
-| questions that need looking around in the records | agent with tools | no gain on these simple records, at about USD 0.08 a case; see EPFL below for richer ones |
+| questions that need looking around in the records | agent with tools | no gain on these simple records, at about USD 0.08 a case; no clear gain on richer ones either once the rules fit the station, see EPFL below |
 
 ## Tables
 <!-- tables: begin -->
@@ -151,6 +151,13 @@ Another AI session pointed this out on 29 December 2026, after the results were 
 The agent got 31 of 31 and the simulator's rules 20 of 31 (agent alone right on 11, rules alone on 0, p = 0.001). The records are a real
 station's, but the lost power module is ours. So this shows that the agent can use minute-by-minute power data where fixed thresholds
 from another setting fail. It does not show that it finds real lost modules.
+
+**Correction, 29 December 2026: most of that lead came from weak rules.** The rules had been set up in our simulator. Rules made for this station, with limits from 2022 only,
+get 29 of the same 31 right: every lost module, and 14 of 16 healthy weeks. Against them the agent alone is right on 2 cases and the rules alone on 0 (exact McNemar p = 0.5), so
+there is no clear difference. This is a look back at cases that had been scored before, not a new test (`python -m cfi.real.station --look-back`).
+What the agent did do is reach its result without anyone writing rules for the station.
+The added fault also had a flaw: in 5 of the 15 faulty cases both plugs showed exactly the same power in 6 or more minutes, which happened in no healthy case. A search of the
+agent's written reasons found none that mention it, but that does not prove it had no effect. What comes next: `docs/STATION_PLAN.md`.
 
 ## Follow-up figures
 | question | figure |
