@@ -67,3 +67,22 @@ The AI alone was right on 5 cases, the rules alone on none. **By the plan this e
 So the gain does not come from limits that are merely too tight or too loose. A better set of rules or a small trained model on the same figures was not tried.
 
 **Next, only with its own yes:** steps 4 and 5 of `docs/STATION_PLAN.md`: 144 cases and 20 repeats, about USD 4.30 at this price. If the AI is really right in 94% of cases, the chance of a clear gain there is about 45%.
+
+## The real check: fixed before the new faults exist
+Approved by the owner on 29 December 2026, for at most USD 6 of paid questions. Tag `page-check-freeze`. From here on the page, the question, the rules and the scoring (`cfi/real/page_check.py`) do not change.
+
+- **Cases:** each of the 16 weeks of 2023 as measured, with each of the four known faults, and with each of four new kinds. That is 144 if every fault changes enough. A week where it does not makes no case and is counted. New random draws.
+- **Judges:** the AI with the page (`claude-opus-5-6`, one question, no tools) and the frozen station rules. This replaces the agent of the station plan, which was stopped. The limits of the rules and the "other weeks" on the page both come from all 14 weeks of 2022.
+- **Main measure:** right answers over all cases. A missing answer is wrong. Nothing is scored before every page has been asked.
+- **A clear gain needs all four**, unchanged from the station plan: exact McNemar p below 0.05; an interval that redraws whole weeks and lies above zero; at most one false alarm more than the rules; more right than the rules in at least three of the four new kinds.
+  Anything else is reported as "no clear difference".
+- **Also reported:** every kind, known and new faults apart, false alarms, how often the AI only repeats the rules, and 20 cases drawn at random and asked twice.
+- **Who writes the new kinds:** a separate AI session. It gets the columns, the four known faults and the 2022 records, needs a published source for each kind, and is told not to open this project. It does not see the page, the question, the rules or our practice kinds.
+- **Who checks them:** a third session, also without the methods. Each kind must be sourced, visible in the records, and different from the known faults and from a limit set on purpose.
+  Added here, before any kind exists: it must also differ from our three practice kinds, because the rules and the page were made with those in mind. A kind that fails is written anew.
+- No kind is changed or dropped after a method has answered a case with it.
+
+**Known beforehand, and in favour of the AI:** the look back showed that the frozen rules call 4 of the 16 healthy weeks of 2023 `other_fault`. The page was made after that, though not with those weeks. So a lead that comes only from healthy weeks would say little about new faults, which is why the fourth condition is there.
+**Also in its favour or not, we cannot tell:** the new kinds are written by the same family of AI that judges them.
+
+The chances stay those of the station plan: about 45% for a clear gain if the AI is really right in 94% of cases and the rules in 87%.
