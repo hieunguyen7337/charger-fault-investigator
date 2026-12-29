@@ -71,4 +71,18 @@ Run on 29 December 2026 (`python -m cfi.real.session_figures --first 3`), withou
 - The healthy weeks are the same 14 in both versions, so condition 1 was not tested afresh.
 - **All of this is practice.** We knew both faults, made figures for them and changed one after a look at the misses. It shows that the repair works on the faults it was made for.
 
-The AI has not been asked. That step needs the owner's yes.
+## Asking the AI: fixed before any page was asked
+Written on 30 December 2026, after the owner's yes to at most USD 3. Code: `cfi/real/fuller_pages.py`.
+
+- **Cases:** 70 from the 14 weeks of 2022, with a new random draw (6). From each week: as measured, both missed kinds, one known kind and one of the other two new kinds, taking turns.
+- **Asked once per page**, with the question of the real check word for word. Only a technical error is asked again.
+- **Compared with** the rules with session figures on the same cases. The rules without them are shown as well.
+
+The AI reads the new figures well enough if all three hold:
+1. **Healthy weeks:** at most 2 false alarms of 14. With the old page it raised 1 on the same weeks.
+2. **The two missed kinds:** at least 70% of each, so 10 of 14.
+3. **The other 28 faults:** at most 2 fewer right than the new rules.
+
+Whatever comes out, the question and the page are not changed and asked again on these weeks. It stays practice: a lead over the rules here is no result.
+
+Fingerprint (SHA-256) of the 70 cases, pages and rule answers: `4493798b5dbce4f6effca2d2a47a446d050b61c22c803a2dcaeaf89df853d852`.
