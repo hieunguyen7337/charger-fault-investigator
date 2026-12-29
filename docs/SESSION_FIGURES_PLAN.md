@@ -86,3 +86,24 @@ The AI reads the new figures well enough if all three hold:
 Whatever comes out, the question and the page are not changed and asked again on these weeks. It stays practice: a lead over the rules here is no result.
 
 Fingerprint (SHA-256) of the 70 cases, pages and rule answers: `4493798b5dbce4f6effca2d2a47a446d050b61c22c803a2dcaeaf89df853d852`.
+
+## Result with the AI: all three conditions hold, no clear lead over the rules
+Run once on 30 December 2026, commit `be0541a`, 70 answers without an error, USD 1.98 at list price.
+
+| 2022 weeks, draw 6 | cases | AI, fuller page | rules with session figures | rules without |
+|---|---|---|---|---|
+| healthy weeks | 14 | 12 | 10 | 11 |
+| plug out of service | 14 | 12 | 12 | 5 |
+| card swipe stops the other plug | 14 | 11 | 11 | 2 |
+| four known kinds | 14 | 14 | 13 | 13 |
+| the other two new kinds | 14 | 14 | 14 | 14 |
+| **all** | **70** | **63** | **60** | **45** |
+
+- **Conditions:** 2 false alarms (limit 2); 86% and 79% of the two missed kinds (limit 70%); 28 of 28 other faults against 27.
+- **AI against the new rules:** 6 cases only the AI had right, 3 only the rules, p = 0.51. That is no clear difference, and this was practice.
+- **The hits have the right reason.** In all 23 the AI names the long quiet spell or the charges that end when a car arrives.
+- **The two false alarms:** the week of 11 July, which it also flagged with the old page, and the week of 7 November with the 50 hour quiet spell. The first condition was therefore met with nothing to spare.
+- **The five misses** were all called healthy. In two (card swipe, 13 June; plug out of service, 16 May) the AI saw that a figure was beyond the other weeks and judged it too small to matter. In the first, 40% of 15 charges had stopped, against at most 33%. The rules caught both.
+- **Not measured:** the AI on the old page for these same 28 cases. In the real check it had 2 of 32 of these two kinds, on other weeks.
+
+What it shows: given the missing figures, the AI uses them. The gap in the real check was in the page. It does not show that the AI finds unexpected faults better than rules. That needs records nobody here has used.

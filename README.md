@@ -100,8 +100,9 @@ named 13 of 14 practice faults that no rule covers and rejected 7 of 7 planted f
 The same idea then helped with judging: given one page of the rules' own figures, an AI got 66 of 70 practice cases right and the rules 61. In the
 real check, with four new kinds of fault written by a separate session, that lead was gone: 111 of 143 against 110, no clear difference. Both missed the
 two faults in which charging is missing and not power, because the page held no figures on that: `docs/PAGE_PLAN.md`.
-With such figures added, the rules catch 79% and 88% of those two in practice, for one more false alarm in 14 healthy weeks. That shows the repair
-works on faults we now know, not on unexpected ones: `docs/SESSION_FIGURES_PLAN.md`.
+With such figures added, the rules catch 79% and 88% of those two in practice, for one more false alarm in 14 healthy weeks. An AI given the same
+figures got 63 of 70 practice cases right and those rules 60, again no clear difference. That shows the repair works on faults we now know, not on
+unexpected ones: `docs/SESSION_FIGURES_PLAN.md`.
 
 ## Live charger (virtual so far)
 `cfi/live` lets the AI read one connected charger over OCPP 2.0.1: status, variables and log. It can propose a restart or taking the charger
