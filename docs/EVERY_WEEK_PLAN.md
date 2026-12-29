@@ -19,6 +19,13 @@ run as a test until a new source passes the entry conditions.
 | Jeju AC, 2022 | not read by us, but another kind of charger. On 2021 AC records the rule did worse than chance, so it needs a plan of its own |
 | Shenzhen (Mendeley c7gg94tmvz) | by its public description: no stop reason or charger number among the columns, one label that mixes battery faults with cut-offs for heat, and incomplete or abnormal records removed |
 
+A search of public pages on 29 December 2026 found no source whose own description meets every condition below. It was not exhaustive. No records were opened. The closest:
+
+| source | what stands in the way |
+|---|---|
+| EV WATTS, United States ([record](https://api.datacite.org/dois/10.15483/1970735)) | large, and [the project's paper](https://www.clearesult.com/sites/default/files/2024-05/EV-WATTS_White-Paper_Charging-Station-Reliability.pdf) describes an `ended_by` code. We could not confirm that the public release has it. The paper says about 80% of its public sessions lack the code. The download needs a free account, and we found no stated licence |
+| New York City chargers ([record](https://data.cityofnewyork.us/api/views/kj7g-u4gp.json)) | its `Invalidity Reason` says things like "no energy dispensed". That is a symptom and not a cause, and it is what our methods measure, so they would be scored against themselves |
+
 ## Entry conditions, checked on the publisher's description only
 1. Real sessions at fast (DC) chargers, with a charger number, start, end and energy.
 2. A stop reason or fault flag per session that separates charger faults from normal endings.
