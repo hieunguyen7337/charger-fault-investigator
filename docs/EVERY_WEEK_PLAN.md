@@ -56,14 +56,14 @@ If the description says that failed or short sessions were removed, the source i
 | method | what it is |
 |---|---|
 | **dead share** (the one to beat) | rank chargers by the share of their sessions under 1 kWh or 3 minutes. No training |
-| **every-week model** (the candidate) | gradient boosting, settings and 25 inputs as in `cfi/real/ml.py`, taught on every week and not only the clear ones |
+| **every-week model** (the first candidate, see the addendum) | gradient boosting, settings and 25 inputs as in `cfi/real/ml.py`, taught on every week and not only the clear ones |
 | rule | the fixed rule of the first test, unchanged. It raises its own number of alarms, so it is compared at that number only |
 | two other rankings, clear-week model | as in `cfi/real/ranked.py`, reported for comparison |
 
 - **Same number of alarms.** In each calendar week every ranking flags 10% of the chargers scored that week, rounded, and at least one:
   its highest scores. Ties go by kind of charger, then charger number. No method needs a later week to decide.
   Ten percent is our assumption of what a crew can check, not a sourced figure. 5%, 20% and the rule's own number are reported too, but do not decide.
-- **Which situation.** At least 26 weeks in the earlier part: the model learns from them, plus Jiaxing 2020 and Jeju 2021 ("same operator, later").
+- **Which situation** (changed by the addendum below)**.** At least 26 weeks in the earlier part: the model learns from them, plus Jiaxing 2020 and Jeju 2021 ("same operator, later").
   Fewer: it learns from Jiaxing 2020 and Jeju 2021 only ("new operator"). The dates decide this, not a score. A source needs about
   44 weeks for the first, because the last 40% are the test.
 - **One fitted model.** It is fitted once, before the test part is read, and its file checksum goes into the addendum. The result is about that model.
@@ -115,29 +115,38 @@ of the chargers are flagged each week:
 - A failing week without short or empty sessions cannot be seen from start, end and energy.
 - The candidate was picked after the first test had been scored, with practice records. That is allowed here only because the data will be new.
 
-## Addendum, 29 December 2026: a better candidate
+## Addendum, 29 December 2026: a better candidate, for operators with their own records
 No data had been chosen or opened when this was written. The **session model** (`cfi/real/sessions.py`) takes the every-week model's place as the
-candidate, and "the model" above now means it. The every-week model is still reported. The measure, the 10% and the bar to beat do not change.
+candidate. The every-week model is still reported. The measure, the 10% and the bar to beat do not change.
 
 - **What it does.** It learns which single sessions the operator booked as a charger fault, and a week's score is the expected share of them.
   So it learns from about 140,000 sessions and not from about 2,600 weeks.
 - **Inputs.** Start, end and energy; short or empty sessions nearby in time, at this charger and at the rest of the site; what the same customer
-  account did next and usually does; seconds between order and start. Never the stop reason, the account number or anything after that Sunday.
-- **If a source has no accounts or order times,** those inputs are left out, as in Jeju.
+  account did next and usually does. Never the stop reason, the account number or a later week. Without accounts in a source, those inputs are left out.
+- **Which situation, changed.** The model learns from the earlier part of the same source only, and needs at least 26 weeks there. With fewer weeks no
+  trained model is tested: the advice for a new operator is the plain ranking, because of the last two rows below.
 
-Practice (`python -m cfi.real.sessions --source jiaxing` or `jeju`), 10% of the chargers flagged each week. Jiaxing without the 20 chargers held back for the other project:
+Practice, 10% of the chargers flagged each week (`python -m cfi.real.sessions --source jiaxing` or `jeju`, and `--learn` for the other source).
+Jiaxing is without the 20 chargers held back for the other project:
 
 | situation | source | dead share: alarms right | session model: alarms right | more failing weeks found, 95% interval |
 |---|---|---|---|---|
-| new charger | Jiaxing | 64.2% | 78.5% | +6.4 points (0.0 to +13.6) |
-| later weeks | Jiaxing | 66.2% | 78.8% | +6.3 (-3.2 to +17.0) |
-| new charger | Jeju | 14.6% | 14.1% | -2.5 (-11.5 to +4.0) |
-| later weeks | Jeju | 17.6% | 17.4% | -1.2 (-13.3 to +11.1) |
+| new charger, same operator | Jiaxing | 64.2% | 74.2% (single splits 71.5% to 74.2%) | +4.5 points (-1.4 to +11.3) |
+| | Jeju | 14.6% | 14.1% | -2.5 (-11.5 to +4.0) |
+| same operator, later weeks | Jiaxing | 66.2% | 78.1% | +6.0 (-4.8 to +17.1) |
+| | Jeju | 17.6% | 17.4% | -1.2 (-13.3 to +11.1) |
+| new operator (no accounts used) | Jiaxing, taught on Jeju | 64.2% | 61.2% | -1.4 (-10.2 to +7.8) |
+| | Jeju, taught on Jiaxing | 14.6% | 11.8% | **-15.8 (-30.3 to -3.6)** |
 
-- **Promising in Jiaxing, nothing in Jeju.** Jeju has no accounts, few failing weeks, and the ranking already finds over 80% of them.
-- **This is not a win yet.** The inputs were picked while looking at these figures, among about a dozen sets, and the best of many tries is flattered. No interval is clearly above zero.
-- Weather and payment time were tried and added nothing. Order time helped. It may partly show chargers whose clock is wrong.
-- Checked for give-aways: with everything after three chosen Sundays deleted, all inputs up to then stayed identical.
+- **Promising in Jiaxing, nothing in Jeju, and it does not carry over.** Taught at one operator and used at the other, it is no better than the ranking,
+  and in Jeju clearly worse.
+- **This is not a win.** No gain is clear. The inputs were picked while looking at these figures, and with the review's variants about 25 sets have been tried.
+- **Order time was dropped.** With it, 78.5% of the alarms were right for new chargers. The review showed that the typical session starts 18 seconds before
+  its order, so the figure mostly tells how far a charger's clock is off. That may be a habit of one operator's hardware.
+- Weather and payment time were tried too and added nothing.
+- **Failures that may be the car's do not explain the lead.** With "BMS failure" not counted as a charger fault, the review found the version with order time still ahead.
+- Checked for later information: with everything after three chosen Sundays deleted, all inputs up to then stayed identical. A session that starts
+  on a Sunday and ends on Monday does keep its end and energy.
 
 ## What the review changed
 The first draft (commit `46bc2bd`) let the rule set the number of alarms, asked for a gain of 5 points before calling the model worth using, and redrew

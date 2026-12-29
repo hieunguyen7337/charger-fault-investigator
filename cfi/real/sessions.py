@@ -2,6 +2,7 @@
 
     OMP_NUM_THREADS=4 uv run --group ml python -m cfi.real.sessions --source jiaxing
     OMP_NUM_THREADS=4 uv run --group ml python -m cfi.real.sessions --source jeju       no account numbers there
+    ... --source jeju --learn jiaxing       a new operator: learn from one source, score the other, with the inputs both have
 
 The model learns which sessions the operator booked as a charger fault, from what was known by the end of that week and without
 the stop reason. A week's score is the expected share of such sessions. Reads practice periods only. In Jiaxing it leaves out the
@@ -35,9 +36,11 @@ SOON = 30.0
 PLAIN = ("kwh", "minutes", "kw", "dead", "hour", "weekday", "gap_before", "gap_after")
 AROUND = ("dead_here_day", "dead_site_day", "dead_here_week", "dead_site_week")
 ACCOUNT = ("again_here", "again_else", "again_minutes", "again_kwh", "came_from_dead", "usual_kwh", "part_of_usual", "usual_dead", "seen_before")
-ORDER = ("order_delay",)  # seconds from the order to the start by the charger's clock; it also shows a clock that is wrong
+# Seconds from the order to the start. Not in the candidate: a review showed that it mostly tells how wrong a charger's clock is.
+ORDER = ("order_delay",)
 SETS = {"session model": PLAIN, "+ charger and site": PLAIN + AROUND, "+ account": PLAIN + AROUND + ACCOUNT,
         "+ order time": PLAIN + AROUND + ACCOUNT + ORDER}
+# The candidate is "+ account", or "+ charger and site" where a source has no accounts.
 SPLITS = 3
 
 
@@ -144,6 +147,11 @@ def describe(sessions: list[Session]) -> dict[str, np.ndarray]:
     return f
 
 
+def learner() -> HistGradientBoostingClassifier:
+    return HistGradientBoostingClassifier(max_iter=200, learning_rate=0.06, max_leaf_nodes=15, min_samples_leaf=50,
+                                          l2_regularization=1.0, random_state=0)
+
+
 def situations(ws: list[Week]) -> Iterator[tuple[str, np.ndarray, np.ndarray]]:
     """(name, weeks to learn from, weeks to score). "New charger" comes in several random splits, whose scores are averaged."""
     names = [w.post for w in ws]
@@ -158,8 +166,12 @@ def situations(ws: list[Week]) -> Iterator[tuple[str, np.ndarray, np.ndarray]]:
 def main() -> None:
     parser = argparse.ArgumentParser(prog="python -m cfi.real.sessions", description="Practice periods only.")
     parser.add_argument("--source", choices=ml.SOURCES, default="jiaxing")
-    source = parser.parse_args().source
-    sets = {k: v for k, v in SETS.items() if source == "jiaxing" or not set(v) & set(ACCOUNT)}
+    parser.add_argument("--learn", choices=ml.SOURCES, help="learn from this other source only")
+    args = parser.parse_args()
+    source, other = args.source, args.learn
+    if other == source:
+        parser.error("--learn must name the other source")
+    sets = {k: v for k, v in SETS.items() if source == "jiaxing" and not other or not set(v) & set(ACCOUNT)}
     sessions = load(source)
     f, fault = describe(sessions), np.array([s.r.outcome == CHARGER for s in sessions])
     ws, rows = weeks(source, [s.r for s in sessions]), defaultdict(list)
@@ -170,17 +182,26 @@ def main() -> None:
     print(f"{source}: {len(sessions)} sessions, {int(fault.sum())} charger faults, {len(ws)} weeks, {int(sick.sum())} failing, "
           f"{len({w.post for w in ws})} chargers", flush=True)
     given: dict[str, dict[str, np.ndarray]] = defaultdict(dict)
+    if other:
+        old = load(other)
+        old_f, old_fault = describe(old), np.array([s.r.outcome == CHARGER for s in old])
+        busy = {(w.post, w.monday) for w in weeks(other, [s.r for s in old])}
+        use = np.array([(s.r.post, s.monday) in busy for s in old])
     for label, columns in sets.items():
         x = np.column_stack([f[c] for c in columns]).astype(np.float32)
+        if other:
+            model = learner().fit(np.column_stack([old_f[c] for c in columns]).astype(np.float32)[use], old_fault[use])
+            p = model.predict_proba(x)[:, 1]
+            given["new operator"][label] = np.array([p[i].mean() for i in inside])
+            continue
         for name, learn, held in situations(ws):
             on, new = np.concatenate([inside[i] for i in learn]), np.concatenate([inside[i] for i in held])
-            model = HistGradientBoostingClassifier(max_iter=200, learning_rate=0.06, max_leaf_nodes=15, min_samples_leaf=50,
-                                                   l2_regularization=1.0, random_state=0).fit(x[on], fault[on])
+            model = learner().fit(x[on], fault[on])
             ends = np.cumsum([len(inside[i]) for i in held])[:-1]
             score = given[name].setdefault(label, np.full(len(ws), np.nan))
             score[held] = [part.mean() for part in np.split(model.predict_proba(x[new])[:, 1], ends)]
-    parts = [given.pop(f"new charger {seed}") for seed in range(SPLITS)]
-    given["new charger"] = {k: np.mean([p[k] for p in parts], axis=0) for k in sets}
+    if not other:
+        given["new charger, mean of splits"] = {k: np.mean([given[f"new charger {i}"][k] for i in range(SPLITS)], axis=0) for k in sets}
     report: dict[str, Any] = {}
     for name, ranks in given.items():
         on = np.flatnonzero(~np.isnan(ranks["session model"]))
@@ -194,7 +215,7 @@ def main() -> None:
                 hits, g = int((a & ill).sum()), gain(a, flags["dead share"], ill, posts, when)
                 out[k] = {"found": hits / out["failing"], "right": hits / int(a.sum()), "over_dead_share": g}
                 print(f"  {k:20} right {hits / a.sum():.3f} found {hits / ill.sum():.3f}  over dead share {g['gain']:+.3f} [{g['low']:+.3f}, {g['high']:+.3f}]")
-    write_json(REPO / "runs" / f"real-sessions-{source}-dev.json", report)
+    write_json(REPO / "runs" / f"real-sessions-{source}{f'-from-{other}' if other else ''}-dev.json", report)
 
 
 if __name__ == "__main__":
