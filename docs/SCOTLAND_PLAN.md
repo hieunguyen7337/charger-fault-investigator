@@ -11,11 +11,10 @@ A ticket is still not an engineer's finding, but it is a second, separate record
 | sessions, tickets and charge point reports, one file a month, October 2022 to October 2026 | [publisher's page](https://chargeplacescotland.org/monthly-charge-point-performance/) | sessions 494 MB, the rest 26 MB | no licence stated for the files; the site says "all rights reserved" |
 | the same kind of sessions, October 2022 to October 2025 | [SDR UK record](https://data.sdruk.ukri.org/browser/dataset/44619145545637994/4) | not stated | CC BY 4.0 and OGL 3.0; marked as a draft |
 | fault tickets, 1 January 2022 to 17 May 2024 | [Scottish Government, FOI 202400413111](https://www.gov.scot/publications/foi-202400413111/) | 0.8 MB | Open Government Licence 3.0 |
-
 | a third copy with charger power ratings, 2022 to 2025 | [Zenodo 18727697](https://doi.org/10.5281/zenodo.18727697) | 355 MB | its authors state CC BY 4.0 |
 
-**Only the publisher's single-month files are used for sessions** (changed 30 December 2026, before any download). Both copies with a stated licence put practice months and closed months together,
-so downloading them would bring closed months along. If a combined file is ever needed, a script drops everything from 1 October 2024 before anything is printed, counted or saved.
+**Only the publisher's single-month files are used for sessions** (changed 30 December 2026, before any download). The Zenodo copy covers practice months and closed months in one
+package, and the SDR UK record describes one set of 37 months. Downloading either would probably bring closed months along. If a combined file is ever needed, a script drops everything from 1 October 2024 before anything is printed, counted or saved.
 The government's ticket file ends in May 2024, so it is safe. Whether the copies' licences bind the operator's own files is not something we can settle. No record goes into the repository, and only counts and scores are published.
 
 ## What the publisher says about tickets
