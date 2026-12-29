@@ -32,3 +32,17 @@ Fingerprints (SHA-256): Jeju `352bef50da1436dd9c82f580eb0f9f6bb1bd601b1b020ce16c
 - The label is still what the operator's system wrote down. No engineer has looked at any of these chargers.
 - Two networks, both fast chargers in East Asia. The number of networks limits how general a conclusion can be, not the number of weeks.
 - Weeks of one charger are alike, so 7,806 cases are far fewer independent ones. Intervals redraw whole chargers and weeks.
+
+## First use
+`python -m cfi.real.bench score`, methods fixed on the other network. Failing weeks found, with wrong alarms in brackets:
+
+| method | network | all | firm | borderline |
+|---|---|---|---|---|
+| rule | Jiaxing | 54% (15.1%) | 72% (14.3%) | 39% (24.8%) |
+| small tree | Jiaxing | 77% (29.4%) | 94% (28.0%) | 63% (46.5%) |
+| boosting | Jiaxing | 52% (12.4%) | 73% (11.4%) | 35% (24.2%) |
+| rule | Jeju | 73% (5.2%) | 82% (4.6%) | 60% (23.3%) |
+| small tree | Jeju | 78% (7.9%) | 85% (7.3%) | 66% (29.6%) |
+| boosting | Jeju | 83% (9.6%) | 93% (8.8%) | 69% (34.6%) |
+
+Every method does worse on borderline weeks. That can be the label or the smaller number of failed sessions; these records cannot tell which.

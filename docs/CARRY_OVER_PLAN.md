@@ -35,3 +35,24 @@ Balanced score: the mean of failing weeks found and other weeks left alone. Alwa
 **A trained method is worth it** only if, with the same kind of figures, it beats the rule with the whole interval above zero in both directions.
 
 Run once as written. Later changes are listed here as tuning.
+
+## Outcome, run once on 30 December 2026 (commit `2208907`, `python -m cfi.real.carry`)
+Balanced score on every charger-week of the other network; in brackets the same method fitted at home.
+
+| method | Jeju to Jiaxing (2,500 weeks, 537 failing) | Jiaxing to Jeju (5,306 weeks, 90 failing) | carries over |
+|---|---|---|---|
+| rule, limits carried | 69.3% (73.3) | 84.1% (83.3) | **yes** |
+| rule, own past | 66.7% (73.7) | 76.7% (84.8) | no |
+| small tree, limits carried | 73.9% (74.7) | 84.9% (86.2) | **yes** |
+| small tree, own past | 63.5% (73.1) | 74.7% (79.2) | no |
+| boosting, limits carried | 70.0% (75.2) | 86.9% (79.8) | no, 5.2 points below home in Jiaxing |
+| boosting, own past | 60.9% (76.4) | 71.4% (73.2) | no |
+
+- **Own limits do not help.** For the rule there is no clear difference (-2.6 points, -6.0 to +0.6, and -7.4, -13.4 to +0.9). For tree and boosting they are clearly worse in both directions.
+  A likely reason, not tested: where many chargers fail, a network's past makes failing look usual.
+- **No trained method is worth it over the rule** by the plan's bar. The small tree comes closest: +4.6 points (-1.1 to +10.2) and +0.8 (-3.3 to +6.5).
+- **The balanced score hides the price.** The tree gains by raising more alarms: in Jiaxing 993 instead of 586, with 42% right instead of 49%. In Jeju 14% of its alarms are right and 20% of the rule's.
+- **The tree mostly repeats the rule.** Its first question at both networks is the share of nearly empty sessions, with a limit of 7% and 13%. The rule uses 10%.
+- **Not all of this is independent.** What counts as nearly empty (1 kWh, 3 minutes) was chosen on Jeju 2021 before this plan, so the direction from Jiaxing to Jeju flatters every method.
+- By the grades of `docs/EVAL_SET.md`: from Jeju to Jiaxing the rule finds 72% of the firm failing weeks and 39% of the borderline ones, the tree 94% and 63%.
+- Two networks are too few to call any method general. This is about finding failing chargers from start, end and energy, and says nothing about limits on power at one station, where fitted rules did better (`docs/STATION_PLAN.md`).
