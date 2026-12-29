@@ -1,6 +1,6 @@
 # Plan: the same figures, another judge
 
-Written on 29 December 2026, before any page was read by an AI. Practice only, on the 70 cases of `docs/STATION_PLAN.md`, step 3.
+Written on 29 December 2026, before any page was read by an AI. It starts with practice on the 70 cases of `docs/STATION_PLAN.md`, step 3. **The real check came later the same day and found no clear difference: 111 of 143 against 110** (last section).
 
 ## Why
 The agent searched the raw records and judged worse than we needed: 19 of 24 right, the station rules 22. It missed "car left at half power" three times out of five.
@@ -89,3 +89,38 @@ The chances stay those of the station plan: about 45% for a clear gain if the AI
 
 **Built before anything was asked:** 143 cases, because the lost module changed too little in the week of 10 April 2023. The four new kinds are in `docs/NEW_FAULTS.md`.
 Fingerprint of `runs/page-check/cases.json` with every page and every answer of the rules (SHA-256): `d992a4729bb272be8a0c247609ce80dbef3f8392dfcdad2de0c1b2c140a5d8cc`.
+
+## Result of the real check: no clear difference
+Run once on 29 December 2026 (`python -m cfi.real.page_check score`). All 163 questions were answered at the first attempt, for USD 3.77.
+
+| kind | cases | AI with the page | rules |
+|---|---|---|---|
+| known faults | 63 | 62 | 55 |
+| healthy weeks | 16 | 15 | 12 |
+| new: faulty current sensor | 16 | 16 | 15 |
+| new: slow power ramp | 16 | 16 | 16 |
+| new: plug out of service | 16 | **1** | 7 |
+| new: card swipe stops the other plug | 16 | **1** | 5 |
+| **all** | **143** | **111** | **110** |
+
+| condition for a clear gain | met? |
+|---|---|
+| exact McNemar p below 0.05 | no: 11 cases against 10, p = 1.0 |
+| interval above zero, whole weeks redrawn | no: from 4 points behind to 6 ahead |
+| at most one false alarm more | yes: 1 against 4 |
+| ahead in at least three of the four new kinds | no: in one, by one case |
+
+**The lead from practice did not hold.** On the four new kinds together the AI got 34 of 64 and the rules 43.
+
+**Why both failed on the same two kinds.** In those faults no power is missing while a car charges. What is missing is the charging itself: sessions that never come, or end early. The page and the rules
+only compare power given with power due. So the figures looked healthy, and the AI said so, 29 times out of 32. The records do show these faults, as the checker measured. **Our page left the evidence out.** An AI that judges a page
+cannot see more than the program put on it.
+
+**The rules did not really see them either.** Of their 12 right answers there, 8 are in the four weeks that they call `other_fault` even without any fault. (Looked up after the score.)
+
+**Where the page does hold the evidence, the AI judged well:** 77 of 79 known faults and healthy weeks against 67, with 1 false alarm instead of 4. That split was made after the score was seen, so it is a lead to follow and not a result.
+It gave the same answer both times on all 20 repeated cases.
+
+**What this does not show:** anything about real faults, other stations, or an AI that can look at the records itself. The agent was not asked about these cases, so we do not know whether it would have noticed the missing sessions.
+
+The weeks of 2023 and these four kinds are now used. Adding figures on sessions to the page is an obvious step, but trying that on these cases would be practice and never a second check.

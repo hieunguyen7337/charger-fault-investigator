@@ -97,8 +97,9 @@ On minute-by-minute power from one Swiss station, with a fault we added, the age
 wrote a rule for the fault. In practice it got 19 of 24 and the rules 22, so we stopped before the full test: `docs/STATION_PLAN.md`.
 We also planned to let the agent explain each alarm. A page of figures written without AI turned out to be enough: from it alone an AI reader
 named 13 of 14 practice faults that no rule covers and rejected 7 of 7 planted false alarms (`docs/EXPLAIN_PLAN.md`).
-The same idea then helped with judging: given one page of the rules' own figures, an AI got 66 of 70 practice cases right and the rules 61. That is
-practice only and not a clear difference (p = 0.06). The real check has not been run: `docs/PAGE_PLAN.md`.
+The same idea then helped with judging: given one page of the rules' own figures, an AI got 66 of 70 practice cases right and the rules 61. In the
+real check, with four new kinds of fault written by a separate session, that lead was gone: 111 of 143 against 110, no clear difference. Both missed the
+two faults in which charging is missing and not power, because the page held no figures on that: `docs/PAGE_PLAN.md`.
 
 ## Live charger (virtual so far)
 `cfi/live` lets the AI read one connected charger over OCPP 2.0.1: status, variables and log. It can propose a restart or taking the charger
