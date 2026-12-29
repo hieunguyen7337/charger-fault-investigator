@@ -1,6 +1,6 @@
 # Plan for the agent explaining an alarm
 
-Written on 29 December 2026, and changed after a review the same day (last section). Nothing is built yet and no agent has been asked.
+Written on 29 December 2026, and changed after a review the same day (last section). **Stopped at step 2 the same day: the template alone was enough** (result at the end).
 
 ## Why
 The agent did not beat good rules at judging (`docs/STATION_PLAN.md`). So the rules keep the decision. When they raise an alarm, the agent looks through the records and writes a short note for the
@@ -122,3 +122,25 @@ A second AI session tried to break the first draft, with 2022 records only. The 
 - **The template was weak**, which would have flattered the agent. It now shows all that the rules work out, and it is tested first.
 - **The figure check could be fooled**, for example with a right figure for the wrong plug, or "half" written as a word. Now the program writes the figures itself.
 - **Costs were missing**, above all for the reader, and the chance of passing was given for one condition instead of all five.
+
+## Result of step 2: the template is enough, so no note is paid for
+Run on 29 December 2026 (`python -m cfi.real.explain score`), USD 0.53. The pages were committed first (`7aa641a`). An AI reader saw the template's page only and picked the right description in:
+
+| group | right |
+|---|---|
+| **B** faults without a rule | **13 of 14** (blips to zero 6 of 6, plug with a fixed limit 5 of 5, car left at half power 2 of 3) |
+| **C** planted wrong alarms | **7 of 7** |
+
+The limit for stopping was 12 of 14, so steps 3 to 6 are off. The program that fills figures into notes is **not built**, because nothing would use it.
+In the one miss the rules had given a wrong name, and the reader followed it.
+
+**What this does not show**
+- That the page works for faults nobody had in mind. Its author knew these three kinds, and the reader chose from descriptions that matched them. That makes the task easier than real life.
+- That a person reads the page as well as the AI did. The owner's 12 pages belonged to a later step and were not read.
+- Anything about real false alarms. The planted ones have ordinary figures, which the page says outright.
+
+**Departures from the plan.** Three cases gave no page: two changed too little and one raised no alarm. The next kind took their place before anything was read, which made six of the 14 blips to zero, the easiest kind.
+Only the template was built before the test, not the note program, because the test could make it useless.
+
+**What it suggests.** Looking through raw records, the agent missed "car left at half power" three times out of five. Given the right figures on one page, an AI saw it in two of three, at USD 0.03 a case instead of 0.18.
+The cases, the question and the model differ, so this is a hint and not a comparison.
