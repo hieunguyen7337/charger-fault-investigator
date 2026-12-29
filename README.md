@@ -95,6 +95,7 @@ test of the agent is on hold are in `docs/REPAIR_LIST_PLAN.md`.
 On minute-by-minute power from one Swiss station, with a fault we added, the agent got 31 of 31 cases right. Rules made for that station got
 29, so there is no clear difference there either. We then asked whether the agent does better when nobody
 wrote a rule for the fault. In practice it got 19 of 24 and the rules 22, so we stopped before the full test: `docs/STATION_PLAN.md`.
+The next plan leaves the decision to the rules and lets the agent explain the evidence: `docs/EXPLAIN_PLAN.md`.
 
 ## Live charger (virtual so far)
 `cfi/live` lets the AI read one connected charger over OCPP 2.0.1: status, variables and log. It can propose a restart or taking the charger
