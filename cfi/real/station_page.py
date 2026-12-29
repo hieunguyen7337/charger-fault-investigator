@@ -3,6 +3,7 @@
     python -m cfi.real.station_page build              the pages; no AI
     python -m cfi.real.station_page read --budget 3    asks once per page; costs money (USD at list price)
     python -m cfi.real.station_page score
+    python -m cfi.real.station_page limits             after the result: could the rules do as well with other limits? no AI
 """
 from __future__ import annotations
 
@@ -12,6 +13,7 @@ import re
 import tempfile
 from collections import Counter
 from datetime import datetime
+from itertools import product
 from pathlib import Path
 from statistics import median
 from typing import Any
@@ -71,7 +73,11 @@ def page(week: list[Minute], rules: Station, healthy: list[dict[str, Any]], know
     return "\n".join(lines)
 
 
-def pages(jobs: int) -> dict[str, str]:
+Case = tuple[dict[str, Any], list[Minute], tuple[Station, list, list], list[list[Minute]]]
+
+
+def cases(jobs: int) -> list[Case]:
+    """Truth, week, what `fitted` gives for that week, and the other weeks."""
     everything = [m for m in load() if m.at.year == YEARS["dev"]]
     weeks = {datetime.combine(k, datetime.min.time()): v for k, v in by_week(everything, YEARS["dev"]).items()}
     habit = habits(everything)
@@ -79,13 +85,29 @@ def pages(jobs: int) -> dict[str, str]:
         truths, made = build(weeks, habit, Path(scratch))
     before = {t["case_id"]: t for t in load_truth(truth_path(NAME, SPLIT))}
     assert before == {t["case_id"]: t for t in json.loads(json.dumps(truths))}, "these are not the cases of the practice run"
-    judges, out = fitted(weeks, habit, jobs), {}
-    for t in truths:
-        monday = datetime.fromisoformat(t["monday"])
-        rules, healthy, known = judges[monday]
-        out[t["case_id"]] = page(made[t["case_id"]], rules, healthy, known, [w for k, w in weeks.items() if k != monday])
-        assert rules.decide(rules.look(made[t["case_id"]])) == answers("rule", NAME, SPLIT, [t])[t["case_id"]]
+    judges, day = fitted(weeks, habit, jobs), lambda t: datetime.fromisoformat(t["monday"])
+    return [(t, made[t["case_id"]], judges[day(t)], [w for k, w in weeks.items() if k != day(t)]) for t in truths]
+
+
+def pages(every: list[Case]) -> dict[str, str]:
+    out = {}
+    for t, week, (rules, healthy, known), others in every:
+        out[t["case_id"]] = page(week, rules, healthy, known, others)
+        assert rules.decide(rules.look(week)) == answers("rule", NAME, SPLIT, [t])[t["case_id"]]
     return dict(sorted(out.items()))
+
+
+def limits(every: list[Case]) -> dict[str, Any]:
+    """The rules' right answers with each kind of limit made smaller or larger, chosen with the truth in hand. That flatters the rules."""
+    looks, right = [(t["cause"], rules, rules.look(week)) for t, week, (rules, *_), _ in every], {}
+    for need, odd, rest in product((0.7, 0.8, 0.9, 1, 1.1, 1.25, 1.5, 2), (0.8, 0.9, 0.95, 1, 1.05, 1.1, 1.2, 1.4), (0.7, 0.8, 0.9, 1, 1.1, 1.25, 1.5)):
+        right[need, odd, rest] = 0
+        for cause, rules, seen in looks:
+            new = Station(usual=rules.usual)
+            new.need, new.min_cuts, new.odd = rules.need * need, rules.min_cuts, {k: v * odd for k, v in rules.odd.items()}
+            new.rest = {c: {k: v * rest for k, v in part.items()} for c, part in rules.rest.items()}
+            right[need, odd, rest] += new.decide(seen) == cause
+    return {"settings": len(right), "as frozen": right[1, 1, 1], "best": max(right.values()), "settings with 66 or more": sum(n >= 66 for n in right.values())}
 
 
 def parse(reply: str) -> dict[str, Any] | None:
@@ -126,15 +148,17 @@ def score() -> dict[str, Any]:
 
 def main() -> None:
     parser = argparse.ArgumentParser(prog="python -m cfi.real.station_page")
-    parser.add_argument("command", choices=("build", "read", "score"))
+    parser.add_argument("command", choices=("build", "read", "score", "limits"))
     parser.add_argument("--budget", type=float, default=0, help="most to spend in all, USD at list price")
     parser.add_argument("--jobs", type=int, default=4)
     args = parser.parse_args()
     if args.command == "build":
         ROOT.mkdir(parents=True, exist_ok=True)
-        made = pages(args.jobs)
+        made = pages(cases(args.jobs))
         write_json(ROOT / "pages.json", made)
         print(len(made), "pages, longest", max(map(len, made.values())), "characters")
+    elif args.command == "limits":
+        print(limits(cases(args.jobs)))
     elif args.command == "read":
         todo = read_json(ROOT / "pages.json").items()
         read_pages([(ROOT / "answers" / cid, QUESTION.format(rated=RATED_KW, page=text)) for cid, text in todo], parse, args.budget, args.jobs)

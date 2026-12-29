@@ -44,3 +44,26 @@ If it fails, the rules keep the decision, and we do not try other wordings on th
 - Anything about real faults or other stations. All faults here are ours, at one station.
 
 The pages were built before this was committed. Fingerprint of `runs/page-practice/pages.json` (SHA-256): `9bbdecedddd286f9f232f4d3eaa4ccfa1b8d336b89a4e5e754d77d06b806a950`.
+
+## Result: 66 of 70, exactly on the line
+Run once on 29 December 2026 (`python -m cfi.real.station_page score`), after the plan was committed (`aa12014`). All 70 pages were answered at the first attempt, for USD 1.82 (USD 0.026 each).
+
+| kind | cases | AI with the page | rules |
+|---|---|---|---|
+| known faults | 28 | 28 | 27 |
+| plug with a fixed limit | 10 | 10 | 8 |
+| car left at half power | 9 | 6 | 6 |
+| blips to zero | 9 | 9 | 9 |
+| healthy weeks | 14 | 13 | 11 |
+| **all** | **70** | **66** | **61** |
+
+The AI alone was right on 5 cases, the rules alone on none. **By the plan this earns the real check, and no more than that.**
+- **It is not a clear difference:** exact McNemar p = 0.0625. The five cases come from four weeks. One answer less and we would have stopped. No page was asked twice, so we do not know how much the count moves from run to run.
+- **It mostly agrees with the rules:** the same answer in 65 of 70 cases. In all four of its misses it gave the same wrong answer as the rules.
+- **Car left at half power stays hard.** It missed 3 of 9, like the rules, so the page did not solve the kind that gave us the idea. We had hoped for that.
+- On the 24 cases the agent had, the page got 24, the rules 22 and the agent 19. The agent was another model, and these cases were known when the page was made.
+
+**Checked after the result: could the rules do as well with other limits?** We made their limits smaller and larger in 448 combinations and took the best with the answers in hand. It gets 62 (`python -m cfi.real.station_page limits`).
+So the gain does not come from limits that are merely too tight or too loose. A better set of rules or a small trained model on the same figures was not tried.
+
+**Next, only with its own yes:** steps 4 and 5 of `docs/STATION_PLAN.md`: 144 cases and 20 repeats, about USD 4.30 at this price. If the AI is really right in 94% of cases, the chance of a clear gain there is about 45%.
