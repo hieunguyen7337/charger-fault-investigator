@@ -7,8 +7,8 @@ In the first test the agent got 31 of 31 cases right on a real Swiss fast charge
 It had two weak points: only one kind of fault was added, and the rules came from our simulator and had never been set up for this charger.
 
 ## Question
-Rules can be written for faults that somebody expects. **When a fault appears that nobody wrote a rule for, does the agent say so more often than good rules do,
-without more false alarms?**
+Rules can be written for faults that somebody expects. **Does the agent sort a week into "a fault we know", "a fault we do not know" and
+"healthy" better than good rules do, and above all when nobody wrote a rule for the fault?**
 
 ## Records
 One 172.5 kW station in Switzerland with two CCS plugs, a reading every minute (EPFL-DESL, MIT licence, github.com/DESL-EPFL).
@@ -24,7 +24,7 @@ What each one does comes from a source. **How strong it is and when it starts is
 
 | label | what we do to the records | source for the behaviour |
 |---|---|---|
-| `power_module_lost` | the station never gives more than 5/6 of its rating | A charger with a failed module runs on with less power: 50 kW fell to "40 kW or less" ([Park et al. 2022](https://psecommunity.org/wp-content/plugins/wpor/includes/file/2302/LAPSE-2023.11688-1v1.pdf)). Six modules of 30 kW are usual in 180 kW chargers ([Vensys](https://www.vensys-elektrotechnik.de/wp-content/uploads/2025/03/VEN-DB_VENCHARGE180_25-13-03-EN.pdf)), but this station's count is not published |
+| `power_module_lost` | the station never gives more than 5/6 of its rating | A charger with a failed module runs on with less power: 50 kW fell to "40 kW or less" ([Park et al. 2022](https://psecommunity.org/wp-content/plugins/wpor/includes/file/2302/LAPSE-2023.11688-1v1.pdf)). One maker's 180 kW charger has six slots of 30 kW ([Vensys](https://www.vensys-elektrotechnik.de/wp-content/uploads/2025/03/VEN-DB_VENCHARGE180_25-13-03-EN.pdf)), but this station's count is not published |
 | `cable_overheating` | one plug: after 4 to 10 minutes above 50 to 75 kW it drops to 50 to 75% of that, until the car leaves | "Temperature of charging cable or connector assembly is too high, resulting in reduced power operation" ([ChargeX error codes](https://inl.gov/content/uploads/2023/07/ChargeX_MREC_Rev5_09.12.23.pdf)) |
 | `cabinet_overheating` | the limit sinks from noon, is lowest at 15:30 (40 to 65% of the rating) and is back at 19:00 | "High temperature inside the EVSE is derating power delivery" (same). One maker states about 5% less per degree above 45 °C (Vensys, above). The records hold no temperature, so the hours stand in for it |
 | `sessions_cut_short` | on one plug 30 to 60% of sessions stop by themselves, and the same car starts again 2 to 4 minutes later | "Charging station shut off during charging session" is a complaint in a Californian survey ([NREL 2024](https://www.osti.gov/servlets/purl/2432350/)). The quick restart is our assumption |
@@ -33,15 +33,20 @@ When a car gets less energy, its state of charge rises less too. The power it as
 Meter errors are left out: we found legal limits but no source for how a meter drifts.
 A limit set on purpose by the site looks the same as a lost module here, so no method can tell those two apart.
 
+Every fault wobbles as real power at a limit does, each plug by itself. Nothing changes before the fault starts. A fault must change at least 20 minutes by a tenth, or
+cut 5 sessions. If not, its strength and start are drawn again, up to 20 times. After that the week makes no case, and that is counted.
+
 ## Unforeseen faults
 Four more kinds count as `other_fault`. **They are written only after the rules, the prompt and this plan are frozen**, by a separate AI session. It is told the columns, that each
 kind needs a published source, and the four known faults, so as not to repeat them. It does not see the rules, the prompt or our practice examples. Nobody changes a method afterwards.
+A third session, which sees no method and no answer, then checks each kind: it must be sourced, visible in the records, and different from the known faults and from a limit set on purpose.
+A kind that fails is written anew. The same floor and redraws apply as above.
 Practice uses three examples of our own: a plug with a fixed limit, a first car that stays at half power after the second has left, and power that drops out for single minutes.
 
 ## Methods
 All get the same task: one of the four labels, `other_fault` or `no_fault`.
 - **Station rules** (the ones to beat, `cfi/real/station.py`). They compare the power given with the power that should have been given, try every known fault with several strengths and
-  starting times, and take the best. If the best one still leaves too much unexplained, or some part of the week looks unlike any healthy week, they say `other_fault`.
+  starting times, and take the best. If the best one still leaves too much unexplained in any part of the week, or some part of the week looks unlike any healthy week, they say `other_fault`.
   They know the exact shape of each known fault. That makes them harder to beat than an operator's rules would be.
 - **Agent**: `claude-sonnet-5-6` with the same read-only tools as before. The task describes the four faults in one sentence each.
 
@@ -50,34 +55,47 @@ Neither gets the station's own set point, because an operator would not normally
 ## What the rules do in practice
 `python -m cfi.real.station`: 14 weeks, three draws per fault, each week judged with limits that never saw it.
 
-| cases | right |
-|---|---|
-| known faults | 155 of 164 = 95% |
-| unforeseen examples | 96 of 122 = 79%. Only 2 were called healthy; the others got the name of a known fault |
-| healthy weeks | 11 of 14. **3 false alarms** |
+| cases | right | with other random draws |
+|---|---|---|
+| known faults | 155 of 164 = 95% | 155 of 164 |
+| unforeseen examples | 100 of 122 = 82%. 4 were called healthy, the others got the name of a known fault | 106 of 123 |
+| healthy weeks | 11 of 14. **3 false alarms** | the same weeks |
 
-So on faults that can be described beforehand there is almost nothing left for an agent to win. We tuned the rules while looking at these figures, so they are flattered.
+How easily the rules give up on a known name is one setting. We took the value with the best mean of the first two rows. Doubting more finds up to 114 of the
+unforeseen ones but loses 31 known ones. We tuned the rules while looking at these figures, so they are flattered.
 
 ## Measures
-- **Main:** right answers on the 64 unforeseen cases (4 kinds, 16 weeks) and the 16 healthy weeks together, agent against rules, exact McNemar test on the same 80 cases.
-  p < 0.05 is a clear difference. Anything else is "no clear difference". A missing answer counts as wrong.
-- **Always shown next to it:** the result for each kind of fault, and false alarms. If one kind alone makes the difference, we say so. Cases from one week, and of one kind, are alike, so
-  the test is too generous. We therefore also give an interval that redraws whole weeks, and call the gain clear only if that is above zero too.
-- **Known faults:** 32 cases, two kinds per week by turns. Reported, not used to decide.
-- Also: cost, time, and how often three runs of the same 10 cases agree.
+- **Main:** right answers over 144 cases: 64 with a known fault, 64 with an unforeseen one (4 kinds of each, in all 16 weeks) and the 16 healthy weeks. Agent against rules on the same cases.
+- **A clear gain needs all four:** an exact McNemar test below 0.05; an interval that redraws whole weeks and lies above zero; at most one false alarm more than the rules; and
+  more right answers than the rules in at least three of the four unforeseen kinds. Anything else is "no clear difference". A missing answer counts as wrong.
+- The claim is then about these kinds of fault at this station and no others. Four kinds are too few to speak for all faults.
+- **Always shown next to it:** the result for each kind and for healthy weeks. Also cost, time, and how often three runs of the same 10 cases agree.
 
-| if the agent is really right in | chance of a clear result against rules that are right in 79% |
+The known faults count because without them a method could win by calling everything odd `other_fault`. The rules themselves would go from 82% to 97% that way.
+
+| if the agent is really right in | chance of a clear gain against rules that are right in 87% |
 |---|---|
-| 85% | 11% |
-| 90% | 41% |
-| 95% | 83% |
+| 91% | about 15% |
+| 94% | about 45% |
+| 97% | 70 to 80% |
+
+So only an agent that is nearly always right would show a clear gain.
 
 ## Steps and stops
 1. **Freeze** this plan and the rules: tag `station-rules-freeze`. No paid runs.
-2. **Look back.** The frozen rules answer the 31 cases of the first test. That is a correction to an old claim and not a test, because those cases were scored before.
-3. **Practice with the agent**, 2022 only: 14 healthy weeks and 28 unforeseen examples. At USD 0.12 a case, as last time, about USD 5. Needs the owner's yes.
-   **If the agent is not ahead of the rules on these, we stop there and say so.**
-4. Freeze the prompt, then have the unforeseen faults written.
-5. **The check**, once: 112 cases and 20 repeats, about USD 16. Needs its own yes.
+2. **Look back.** The frozen rules, limits from 2022 only, answer the 31 cases of the first test, with the labels that test had. That is a correction to an old claim and not a test, because those cases were scored before.
+3. **Practice with the agent**, 2022 only: 14 healthy weeks, 28 known and 28 unforeseen examples. At USD 0.12 a case, as last time, about USD 8. Needs the owner's yes.
+   **We go on only if the agent is at least 5 of the 70 cases ahead of the rules.** An agent that is just as good would seldom pass that, and a slightly better one could be stopped by bad luck.
+4. Freeze the prompt, then have the unforeseen faults written and checked.
+5. **The check**, once: 144 cases and 20 repeats, about USD 20. Needs its own yes.
 
 An error is retried at most twice and counted. A wrong answer is never run again.
+
+## What a review changed before the freeze
+A second AI session tried to break the first draft (commit `fb5e2d2`), with 2022 records only. It found that:
+- **The added faults left fingerprints.** The state of charge had lost its decimals, also before the fault began, and both plugs showed exactly the same power in the same minute.
+  A method could have found every fault without understanding any. Both are gone, and tests now check for them.
+  **The second one was also in the first test**, so it may have helped the agent there.
+- **The main measure could be won by a trick**, because known faults did not count.
+- **The rules could be better.** They now check what a named fault leaves unexplained in each part of the week.
+- The tests for chance ignored that cases of one kind are alike. Hence the four conditions, and a claim about these kinds only.
