@@ -94,21 +94,24 @@ def build(weeks: Weeks, habit: Habits, target: Path) -> tuple[list[dict[str, Any
     return truths, made
 
 
-def rules_answer(weeks: Weeks, habit: Habits, truths: list[dict[str, Any]], made: dict[str, list[Minute]], jobs: int) -> dict[str, str]:
-    """As in `station.main`: each week is judged by limits that never saw it."""
+def fitted(weeks: Weeks, habit: Habits, jobs: int) -> dict[datetime, tuple[Station, list[dict[str, Any]]]]:
+    """As in `station.main`: for each week, rules whose limits never saw it, and what they saw in the other weeks as measured."""
     usual = {k: Station([w for o, w in weeks.items() if o != k]).usual for k in weeks}
     todo = [("no_fault", "", k, w, habit, usual[k]) for k, w in weeks.items()]
     todo += [(c, f"practice-{s}", k, w, habit, usual[k]) for c in FAULTS for k, w in weeks.items() for s in range(3)]
     with ProcessPoolExecutor(jobs) as pool:
         seen = list(pool.map(_job, todo, chunksize=4))
     out = {}
-    for t in truths:
-        monday = datetime.fromisoformat(t["monday"])
+    for monday in weeks:
         others = [(c, v) for c, k, v in seen if k != monday and v]
-        rules = Station(usual=usual[monday])
-        rules.fit([v for c, v in others if c == "no_fault"], [(c, v) for c, v in others if c in FAULTS])
-        out[t["case_id"]] = rules.decide(rules.look(made[t["case_id"]]))
+        healthy = [v for c, v in others if c == "no_fault"]
+        out[monday] = Station(usual=usual[monday]).fit(healthy, [(c, v) for c, v in others if c in FAULTS]), healthy
     return out
+
+
+def rules_answer(weeks: Weeks, habit: Habits, truths: list[dict[str, Any]], made: dict[str, list[Minute]], jobs: int) -> dict[str, str]:
+    judges = {f"{k:%F}": rules for k, (rules, _) in fitted(weeks, habit, jobs).items()}
+    return {t["case_id"]: judges[t["monday"]].decide(judges[t["monday"]].look(made[t["case_id"]])) for t in truths}
 
 
 def stop_reason(results: list[dict[str, Any]], wrong: int, rules_right: int, cases: int, budget: float, batch: int) -> str | None:

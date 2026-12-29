@@ -13,7 +13,7 @@ import tempfile
 import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
 
 from cfi.eval.common import REPO, read_json, write_json
 from cfi.eval.run_agent import agent_env
@@ -78,9 +78,10 @@ def parse(reply: str) -> dict[str, Any] | None:
     return None
 
 
-def ask(command: list[str], prompt: str, out: Path, timeout: float = 360) -> str:
+def ask(command: list[str], prompt: str, out: Path, timeout: float = 360, read: Callable[[str], dict[str, Any] | None] = parse) -> str:
     out.mkdir(parents=True, exist_ok=True)
-    attempts = ((read_json(out / "result.json") or {}).get("attempts") or 0) + 1
+    before = read_json(out / "result.json") or {}
+    attempts = (before.get("attempts") or 0) + 1
     work = Path(tempfile.mkdtemp(prefix="cfi-one-"))
     gemini = command[0] == "agy"
     argv = [shutil.which(command[0]) or command[0], *command[1:], *(["-p", prompt] if gemini else [])]
@@ -97,12 +98,13 @@ def ask(command: list[str], prompt: str, out: Path, timeout: float = 360) -> str
         cost, status, reply = None, "error", f"{type(exc).__name__}"
     finally:
         shutil.rmtree(work, ignore_errors=True)
-    answer = parse(reply) if status == "ok" else None
+    answer = read(reply) if status == "ok" else None
     if status == "ok" and answer is None:
         status = "no_answer"
     if answer:
         write_json(out / "diagnosis.json", answer)
-    write_json(out / "result.json", {"status": status, "attempts": attempts, "turns": turns, "cost_usd": cost, "usage": usage,
+    write_json(out / "result.json", {"status": status, "attempts": attempts, "turns": turns, "cost_usd": cost,
+                                     "spent_usd": (before.get("spent_usd") or 0) + (cost or 0), "usage": usage,
                                      "wall_s": round(time.monotonic() - began, 1), "reply": reply[:3000]})
     return status
 

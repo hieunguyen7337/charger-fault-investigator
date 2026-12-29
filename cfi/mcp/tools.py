@@ -272,12 +272,12 @@ class Toolbox:
             grouped[min(int((p[0] - lo) / width), bins - 1)].append(p)
         header = [f"{station_id} {measure} ({rows[0]['unit']}): n {len(values)} min {num(min(values))} "
                   f"median {num(statistics.median(values))} max {num(max(values))}",
-                  "empty time bins are left out. bin_start n min mean max msg_id_of_max"]
+                  "empty time bins are left out. first_reading_in_bin n min mean max msg_id_of_max"]
         lines = []
         for i in sorted(grouped):
             vals = [p[1] for p in grouped[i]]
             top = max(grouped[i], key=lambda p: p[1])
-            lines.append(f"{fmt_ts(lo + i * width)} {len(vals)} {num(min(vals))} {num(statistics.fmean(vals))} "
+            lines.append(f"{fmt_ts(grouped[i][0][0])} {len(vals)} {num(min(vals))} {num(statistics.fmean(vals))} "
                          f"{num(max(vals))} {top[2]}")
         return page(header, lines, len(lines), 0)
 
