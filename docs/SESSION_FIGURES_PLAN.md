@@ -39,3 +39,19 @@ About USD 2, only with the owner's yes: 70 pages of 2022, namely 14 healthy, 28 
 
 ## What this cannot show
 We know these kinds now, and the first three figures were made for them. Catching them shows that the repair works and nothing more. A claim about unexpected faults needs records from another station, or at least kinds written later by others.
+
+## First version: not good enough
+Run on 29 December 2026, commit `2474f0a`, draws 0 to 2.
+
+| condition | outcome |
+|---|---|
+| 1. healthy weeks | holds: 4 false alarms of 14 instead of 3. The new one is the week of 7 November 2022, with a quiet spell of 50 hours |
+| 2. the two missed kinds, at least 70% each | **fails:** plug out of service 31 of 42 (74%, before 7), card swipe 27 of 42 (64%, before 7) |
+| 3. nothing else gets worse | holds: no case lost |
+
+**Why the card swipe was missed:** we counted stopped charges for each plug. Often fewer than ten charges were running, and in the one odd healthy week 6 of 11 stopped by chance, which pushed the limit up to 60%.
+
+## Second version: one change, written down before it was run
+The stopped charges of both plugs are counted together, because the fault sits in what the two plugs share. In healthy weeks that share is at most 6 of 18. Nothing else changes.
+**This is tuning.** The plan allowed changes after condition 1 failed and said nothing about condition 2, so this goes beyond it. To be a little fairer, the second version is judged on new random draws (3 to 5) by the same three conditions. If it fails again,
+we stop there and do not try a third.

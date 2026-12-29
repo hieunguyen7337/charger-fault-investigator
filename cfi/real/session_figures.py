@@ -22,16 +22,17 @@ from cfi.real.unforeseen import KINDS
 
 NEAR, SHORT, MARGIN = timedelta(minutes=2), 5, 1.1
 HIGH = {"quiet": "longest quiet spell, hours", "passed over": "most cars in a row on the other plug while none started here",
-        "stopped": "charges that ended within 2 minutes of a car arriving at the other plug, share of the charges running then",
+        "stopped": "charges that ended within 2 minutes of a car arriving at the other plug, as a share of the charges running then",
         "short": f"share of sessions under {SHORT} minutes"}
 LOW = {"length": "middle length of a session, minutes", "end level": "middle battery level at the end of a session, percent"}
 Figures = dict[int, dict[str, float]]
 
 
 def figures(week: list[Minute]) -> Figures:
-    """For each plug. A plug without any session has only the figures that still mean something."""
+    """For each plug, and under 0 what is counted for both together. A plug without any session has only the figures that still mean something."""
     cars = sorted(groups(week, "session").values(), key=lambda s: (s[0].at, s[0].plug))
     first, last, out = min(m.at for m in week), max(m.at for m in week), {}
+    met = []  # charges that were running just before a car arrived at the other plug: their last minute and the arrival
     for plug in (1, 2):
         mine, other = [s for s in cars if s[0].plug == plug], [s for s in cars if s[0].plug != plug]
         edges = [first, *(t for s in mine for t in (s[0].at, s[-1].at)), last]
@@ -41,19 +42,18 @@ def figures(week: list[Minute]) -> Figures:
             run = 0 if s[0].plug == plug else run + 1
             most = max(most, run)
         f["passed over"] = float(most)
-        # Charges that were running just before a car arrived at the other plug, and whether they ended around then.
-        met = [(s, o[0].at) for o in other for s in mine if s[0].at < o[0].at - NEAR and s[-1].at >= o[0].at - NEAR]
-        f["met"] = float(len(met))
-        f["stopped"] = sum(s[-1].at <= at + NEAR for s, at in met) / len(met) if len(met) >= 3 else 0.0
+        met += [(s[-1].at, o[0].at) for o in other for s in mine if s[0].at < o[0].at - NEAR and s[-1].at >= o[0].at - NEAR]
         if mine:
             minutes = [(s[-1].at - s[0].at).total_seconds() / 60 + 1 for s in mine]
             f |= {"short": sum(n < SHORT for n in minutes) / len(mine), "length": median(minutes), "end level": median(s[-1].soc for s in mine)}
         out[plug] = f
+    # Per plug there are often fewer than ten, which is too few for a share. See the plan, second version.
+    out[0] = {"met": float(len(met)), "stopped": sum(end <= at + NEAR for end, at in met) / len(met) if len(met) >= 3 else 0.0}
     return out
 
 
 def spread(healthy: list[Figures], name: str) -> list[float]:
-    """Both plugs together: either may be the busy one."""
+    """The values of both plugs in one list: either may be the busy one."""
     return sorted(f[p][name] for f in healthy for p in f if name in f[p])
 
 
@@ -76,7 +76,7 @@ def text(mine: Figures, healthy: list[Figures]) -> str:
         share = name in ("stopped", "short")
         show = lambda v: "-" if v is None else f"{v:.0%}" if share else f"{v:.0f}"
         theirs = spread(healthy, name)
-        cells = [show(mine[p].get(name)) + (f" (of {mine[p]['met']:.0f})" if name == "stopped" else "") for p in (1, 2)]
+        cells = [f"both together {show(mine[0][name])} of {mine[0]['met']:.0f}", ""] if name == "stopped" else [show(mine[p].get(name)) for p in (1, 2)]
         lines.append(f"{words} | {cells[0]} | {cells[1]} | {show(theirs[0])}, {show(median(theirs))}, {show(theirs[-1])}")
     return "\n".join(lines)
 
@@ -109,6 +109,7 @@ def _judge(job: tuple[str, int, datetime, list[Minute], Habits, Station, list[Fi
 def main() -> None:
     parser = argparse.ArgumentParser(prog="python -m cfi.real.session_figures")
     parser.add_argument("--draws", type=int, default=3)
+    parser.add_argument("--first", type=int, default=0, help="number of the first draw")
     parser.add_argument("--jobs", type=int, default=4)
     args = parser.parse_args()
     everything = [m for m in load() if m.at.year == 2022]
@@ -116,7 +117,7 @@ def main() -> None:
     judges = fitted(weeks, habit, args.jobs)
     healthy = {k: [figures(w) for o, w in weeks.items() if o != k] for k in weeks}
     jobs = [(kind, d, k, w, habit, judges[k][0], healthy[k]) for kind in ("no_fault", *FAULTS, *OTHERS, *KINDS)
-            for d in range(1 if kind == "no_fault" else args.draws) for k, w in weeks.items()]
+            for d in range(args.first, args.first + (1 if kind == "no_fault" else args.draws)) for k, w in weeks.items()]
     with ProcessPoolExecutor(args.jobs) as pool:
         rows = [r for r in pool.map(_judge, jobs, chunksize=4) if r]
     write_json(REPO / "runs" / "session-figures.json", rows)

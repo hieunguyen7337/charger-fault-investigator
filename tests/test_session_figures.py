@@ -28,8 +28,8 @@ def test_charges_that_stop_when_a_car_arrives_are_counted():
     late = [m.__class__(**{**m.__dict__, "at": m.at + timedelta(minutes=30), "plug": 2, "session": f"b{m.session}"}) for m in long]
     both = sorted(long + late, key=lambda m: (m.at, m.plug))
     cut = [m for m in both if m.plug == 2 or m.at.minute <= 30]
-    assert sf.figures(both)[1]["met"] == 8 and sf.figures(both)[1]["stopped"] == 0
-    assert sf.figures(cut)[1]["stopped"] == 1 and sf.figures(cut)[2]["met"] == 0
+    assert sf.figures(both)[0] == {"met": 8, "stopped": 0}
+    assert sf.figures(cut)[0] == {"met": 8, "stopped": 1} and sf.odd(sf.figures(cut), [sf.figures(both)]).count("stopped 0") == 1
 
 
 def test_the_old_answer_stands_unless_it_was_no_fault():
