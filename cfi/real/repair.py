@@ -4,7 +4,8 @@
     OMP_NUM_THREADS=4 uv run --group ml python -m cfi.real.repair --source jiaxing --week 2020-10-05 --model
 
 Ranks by dead share. With `--model` the session model ranks, taught on the first 26 weeks and nothing later. Reads practice periods
-only. The figures come from start, end, energy and counts of customers. No stop reason of the week is used, and no cause is named.
+only. The figures come from start, end, energy and counts of accounts. No stop reason of the week is used, and no cause is named.
+Make it on the Monday after, once the sessions that began on Sunday have ended.
 """
 from __future__ import annotations
 
@@ -25,6 +26,7 @@ from cfi.real.sources import CHARGER
 from cfi.real.weeks import weeks
 
 LEARN_WEEKS, BEFORE_WEEKS, LOOK_AT = 26, 4, 5
+ENOUGH_BEFORE, ENOUGH_USUAL = 15, 5  # sessions needed before "the weeks before" or "what this account usually takes" is mentioned
 
 
 def chances(sessions: list[Session], f: dict[str, np.ndarray], scored: dict[date, list[str]], monday: date, accounts: bool) -> np.ndarray:
@@ -37,14 +39,31 @@ def chances(sessions: list[Session], f: dict[str, np.ndarray], scored: dict[date
     return learner().fit(x[on], np.array([sessions[i].r.outcome == CHARGER for i in on])).predict_proba(x)[:, 1]
 
 
-def little(sessions: list[Session], f: dict[str, np.ndarray], rows: list[int]) -> int:
-    """Sessions that gave less than half of what that customer usually takes, without the short or empty ones."""
-    return sum(bool(f["part_of_usual"][i] < 0.5) for i in rows if not sessions[i].dead)
+def little(sessions: list[Session], person: dict[str, list[int]], rows: list[int], begin: datetime) -> int:
+    """Sessions that gave less than half of what that account usually takes, without the short or empty ones.
+    Usual: the median of its sound sessions among the last 50 before this week, if there are at least five."""
+    out = 0
+    for i in rows:
+        good = [sessions[j].r.kwh for j in [j for j in person[sessions[i].user] if sessions[j].r.start < begin][-50:] if not sessions[j].dead]
+        out += not sessions[i].dead and len(good) >= ENOUGH_USUAL and sessions[i].r.kwh < median(good) / 2
+    return out
 
 
-def evidence(sessions: list[Session], f: dict[str, np.ndarray], rows: list[int], before: list[int], others: list[float],
-             low: list[float], chance: np.ndarray | None, accounts: bool) -> dict[str, Any]:
-    """Plain figures for one charger's week. `others` and `low` hold the other chargers' shares of dead and of low sessions."""
+def moved_on(sessions: list[Session], person: dict[str, list[int]], dead: list[int]) -> tuple[int, int]:
+    """After a short or empty session had ended, the same account's next one began within 30 minutes: (here, at another charger).
+    A session that began while the short one was still running does not count."""
+    here = away = 0
+    for i in dead:
+        r = sessions[i].r
+        after = next((sessions[j].r for j in person[sessions[i].user] if j != i and sessions[j].r.start >= r.end and j > i), None)
+        if after and after.start - r.end <= timedelta(minutes=SOON):
+            here, away = here + (after.post == r.post), away + (after.post != r.post)
+    return here, away
+
+
+def evidence(sessions: list[Session], person: dict[str, list[int]], rows: list[int], before: list[int], others: list[float],
+             low: list[float], chance: np.ndarray | None, few: int | None) -> dict[str, Any]:
+    """Plain figures for one charger's week. `few` counts its low sessions, or is None without accounts. `others` and `low` hold the other chargers' shares of dead and of low sessions."""
     dead = [i for i in rows if sessions[i].dead]
     run = longest = 0
     for i in rows:
@@ -54,32 +73,36 @@ def evidence(sessions: list[Session], f: dict[str, np.ndarray], rows: list[int],
     out: dict[str, Any] = {
         "sessions": len(rows), "dead": len(dead), "others_dead_share": median(others),
         "before_sessions": len(before), "before_dead": sum(sessions[i].dead for i in before),
+        "before_weeks": len({sessions[i].monday for i in before}),
         "longest_run": longest, "days_with_dead": len({sessions[i].r.start.date() for i in dead}),
         "look_at": [{"start": sessions[i].r.start.isoformat(" "), "minutes": round(sessions[i].r.minutes, 1), "kwh": sessions[i].r.kwh}
                     for i in order[:LOOK_AT]]}
-    if accounts:
-        out |= {"customers": len({sessions[i].user for i in rows}),
-                "dead_then_here": int(sum(f["again_here"][i] for i in dead)), "dead_then_elsewhere": int(sum(f["again_else"][i] for i in dead)),
-                "under_half_usual": little(sessions, f, rows), "others_under_half_share": median(low)}
+    if few is not None:
+        here, away = moved_on(sessions, person, dead)
+        out |= {"accounts": len({sessions[i].user for i in rows}), "dead_then_here": here, "dead_then_elsewhere": away,
+                "under_half_usual": few, "others_under_half_share": median(low)}
     return out
 
 
 def make(source: str, sessions: list[Session], monday: date, use_model: bool, budget: float = MAIN) -> dict[str, Any]:
     """The list for the week that starts on `monday`. Later sessions are thrown away first."""
-    end = datetime.combine(monday + timedelta(days=7), datetime.min.time())
+    begin = datetime.combine(monday, datetime.min.time())
+    end = begin + timedelta(days=7)
     sessions = [s for s in sessions if s.r.start < end]
-    accounts, f, rows, scored = source == "jiaxing", describe(sessions), defaultdict(list), defaultdict(list)
+    accounts, rows, scored, person = source == "jiaxing", defaultdict(list), defaultdict(list), defaultdict(list)
     ws = weeks(source, [s.r for s in sessions])
     for w in ws:
         scored[w.monday].append(w.post)
     for i, s in enumerate(sessions):
         rows[s.r.post, s.monday].append(i)
+        person[s.user].append(i)
     now = [w for w in ws if w.monday == monday]
     if not now:
         raise ValueError(f"no charger has enough sessions in the week of {monday}")
-    chance = chances(sessions, f, {k: set(v) for k, v in scored.items()}, monday, accounts) if use_model else None
+    chance = chances(sessions, describe(sessions), {k: set(v) for k, v in scored.items()}, monday, accounts) if use_model else None
     share = {w.post: float(np.mean([sessions[i].dead for i in rows[w.post, monday]])) for w in now}
-    half = {w.post: little(sessions, f, rows[w.post, monday]) / len(rows[w.post, monday]) for w in now}
+    few = {w.post: little(sessions, person, rows[w.post, monday], begin) if accounts else 0 for w in now}
+    half = {p: n / len(rows[p, monday]) for p, n in few.items()}
     score = np.array([chance[rows[w.post, monday]].mean() if chance is not None else share[w.post] for w in now])
     picked = np.flatnonzero(flag(score, [monday] * len(now), budget))
     entries = []
@@ -89,7 +112,7 @@ def make(source: str, sessions: list[Session], monday: date, use_model: bool, bu
         near = [w.post for w in now if w.post != post and w.records[0].kind == kind]
         others, low = ([v[p] for p in near] for v in (share, half))
         entries.append({"place": place, "charger": post, "score": round(float(score[at]), 4),
-                        **evidence(sessions, f, rows[post, monday], before, others, low, chance, accounts)})
+                        **evidence(sessions, person, rows[post, monday], before, others, low, chance, few[post] if accounts else None)})
     return {"source": source, "week": monday.isoformat(), "ranking": "session model" if use_model else "dead share",
             "scored": len(now), "listed": len(entries), "chargers": entries}
 
@@ -99,18 +122,19 @@ def reasons(e: dict[str, Any]) -> list[str]:
     share, out = e["dead"] / e["sessions"], []
     out.append(f"{e['dead']} of its {e['sessions']} sessions ({share:.0%}) were short or empty. "
                f"At the typical other charger that week it was {e['others_dead_share']:.0%}.")
-    if e["before_sessions"]:
-        out.append(f"In the {BEFORE_WEEKS} weeks before it was {e['before_dead'] / e['before_sessions']:.0%} here.")
+    if e["before_sessions"] >= ENOUGH_BEFORE:
+        out.append(f"In the {BEFORE_WEEKS} weeks before it was {e['before_dead'] / e['before_sessions']:.0%} here "
+                   f"({e['before_sessions']} sessions in {e['before_weeks']} of those weeks).")
     if e["dead"]:
         out.append(f"They fell on {e['days_with_dead']} {'day' if e['days_with_dead'] == 1 else 'days'}. Most in a row: {e['longest_run']}.")
     if e.get("dead_then_here") or e.get("dead_then_elsewhere"):
-        out.append(f"After such a session the same customer started again within {SOON:.0f} minutes. Here: {e['dead_then_here']}. "
+        out.append(f"After such a session had ended, the same account started again within {SOON:.0f} minutes. Here: {e['dead_then_here']}. "
                    f"At another charger: {e['dead_then_elsewhere']}.")
     if e.get("under_half_usual"):
-        out.append(f"{e['under_half_usual']} more ({e['under_half_usual'] / e['sessions']:.0%}) gave less than half of what that customer usually takes. "
+        out.append(f"{e['under_half_usual']} more ({e['under_half_usual'] / e['sessions']:.0%}) gave less than half of what that account usually takes. "
                    f"At the typical other charger: {e['others_under_half_share']:.0%}.")
     if share <= e["others_dead_share"]:
-        out.append("It has no more short or empty sessions than the others. Only the ranking's score put it here, so check this one last.")
+        out.append("That share is not above the typical other charger's. It is on the list because of the ranking's score.")
     return out
 
 

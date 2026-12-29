@@ -13,14 +13,16 @@ import random
 import sys
 from collections import defaultdict
 from dataclasses import replace
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 from statistics import median
-from typing import Any
+from typing import Any, Callable
+
+import numpy as np
 
 from cfi.real import ml
 from cfi.real.everyweek import held_back
 from cfi.real.repair import LEARN_WEEKS, make, page
-from cfi.real.sessions import load
+from cfi.real.sessions import ACCOUNT, AROUND, PLAIN, Session, describe, learner, load
 from cfi.real.sources import CHARGER, OK, PERIODS, RAW
 from cfi.real.weeks import Week, weeks
 
@@ -79,7 +81,7 @@ def recount(rows: list[dict[str, Any]], made: dict[str, Any]) -> list[str]:
         if [round(v, 4) for v in best] != [e["score"] for e in made["chargers"]]:
             wrong.append("not the highest dead shares")
     low, past = defaultdict(int), defaultdict(list)
-    if any("customers" in e for e in made["chargers"]):
+    if any("accounts" in e for e in made["chargers"]):
         for q in rows:
             if q["start"] < begin and q["user"] in by_user:
                 past[q["user"]].append(q)
@@ -87,7 +89,7 @@ def recount(rows: list[dict[str, Any]], made: dict[str, Any]) -> list[str]:
             for r in v:
                 last = sorted(past[r["user"]], key=lambda q: (q["start"], q["post"], q["end"]))[-50:]
                 good = [q["kwh"] for q in last if not q["short"]]
-                low[post] += bool(not r["short"] and good and r["kwh"] < median(good) / 2)
+                low[post] += bool(not r["short"] and len(good) >= 5 and r["kwh"] < median(good) / 2)
     for e in made["chargers"]:
         mine = sorted(enough[e["charger"]], key=lambda r: (r["start"], r["end"]))
         run = longest = 0
@@ -95,23 +97,73 @@ def recount(rows: list[dict[str, Any]], made: dict[str, Any]) -> list[str]:
             run = run + 1 if r["short"] else 0
             longest = max(longest, run)
         others = [share[p] for p, v in enough.items() if p != e["charger"] and v[0]["kind"] == mine[0]["kind"]]
+        old = before[e["charger"]]
         true = {"sessions": len(mine), "dead": sum(r["short"] for r in mine), "others_dead_share": median(others),
-                "before_sessions": len(before[e["charger"]]), "before_dead": sum(r["short"] for r in before[e["charger"]]),
+                "before_sessions": len(old), "before_dead": sum(r["short"] for r in old),
+                "before_weeks": len({(begin - r["start"]).total_seconds() // WEEK.total_seconds() if (begin - r["start"]) % WEEK else
+                                     (begin - r["start"]) // WEEK - 1 for r in old}),
                 "longest_run": longest, "days_with_dead": len({r["start"].date() for r in mine if r["short"]})}
-        if "customers" in e:
+        if made["ranking"] == "dead share":
+            true["score"] = round(share[e["charger"]], 4)
+        if "accounts" in e:
             here = away = 0
             for r in mine:
-                later = [q for q in by_user[r["user"]] if q is not r and (q["start"], q["post"], q["end"]) > (r["start"], r["post"], r["end"])]
+                key = lambda q: (q["start"], q["post"], q["end"])
+                later = [q for q in by_user[r["user"]] if q["start"] >= r["end"] and key(q) > key(r)]
                 if r["short"] and later:
-                    q = min(later, key=lambda q: (q["start"], q["post"], q["end"]))
+                    q = min(later, key=key)
                     if q["start"] - r["end"] <= timedelta(minutes=30):
                         here, away = here + (q["post"] == r["post"]), away + (q["post"] != r["post"])
-            true |= {"customers": len({r["user"] for r in mine}), "dead_then_here": here, "dead_then_elsewhere": away, "under_half_usual": low[e["charger"]],
+            true |= {"accounts": len({r["user"] for r in mine}), "dead_then_here": here, "dead_then_elsewhere": away, "under_half_usual": low[e["charger"]],
                      "others_under_half_share": median(low[p] / len(v) for p, v in enough.items() if p != e["charger"])}
         wrong += [f"{made['week']} {e['charger']} {k}: list {e[k]}, count {v}" for k, v in true.items() if abs(e[k] - v) > 1e-9]
-        known = {(r["start"].isoformat(" "), r["kwh"]) for r in mine}
-        wrong += [f"{made['week']} {e['charger']} unknown session" for s in e["look_at"] if (s["start"], s["kwh"]) not in known]
+        if set(e) - set(true) - {"place", "charger", "score", "look_at"}:
+            wrong.append(f"{made['week']} {e['charger']} has a field that nobody counts again")
+        shown = [(s["start"], s["minutes"], s["kwh"]) for s in e["look_at"]]
+        as_shown = lambda r: (r["start"].isoformat(" "), round((r["end"] - r["start"]).total_seconds() / 60, 1), r["kwh"])
+        if made["ranking"] == "dead share":
+            if shown != [as_shown(r) for r in sorted((r for r in mine if r["short"]), key=lambda r: (r["kwh"], r["end"] - r["start"]))[:5]]:
+                wrong.append(f"{made['week']} {e['charger']} look_at: not the emptiest sessions")
+        elif len(shown) != 5 or set(shown) - {as_shown(r) for r in mine}:
+            wrong.append(f"{made['week']} {e['charger']} look_at: not five sessions of this charger")
     return wrong
+
+
+def reranked(source: str, sessions: list[Session], lists: dict[date, dict[str, Any]]) -> list[str]:
+    """The session model's lists again, from one model over the whole period and with a ranking of its own."""
+    f, ws = describe(sessions), weeks(source, [s.r for s in sessions])
+    x = np.column_stack([f[c] for c in PLAIN + AROUND + (ACCOUNT if source == "jiaxing" else ())]).astype(np.float32)
+    rows, inside = defaultdict(list), {(w.post, w.monday) for w in ws}
+    for i, s in enumerate(sessions):
+        rows[s.r.post, s.monday].append(i)
+    last = sorted({w.monday for w in ws})[LEARN_WEEKS - 1]
+    on = [i for i, s in enumerate(sessions) if s.monday <= last and (s.r.post, s.monday) in inside]
+    p = learner().fit(x[on], np.array([sessions[i].r.outcome == CHARGER for i in on])).predict_proba(x)[:, 1]
+    wrong = []
+    for m, made in lists.items():
+        best = sorted(((-p[rows[w.post, m]].mean(), w.records[0].kind, w.post) for w in ws if w.monday == m))[:made["listed"]]
+        if [(b[2], round(-b[0], 4)) for b in best] != [(e["charger"], e["score"]) for e in made["chargers"]]:
+            wrong.append(f"{m}: other chargers or scores")
+        for e in made["chargers"]:
+            top = sorted(rows[e["charger"], m], key=lambda i: -p[i])[:5]
+            if [s["start"] for s in e["look_at"]] != [sessions[i].r.start.isoformat(" ") for i in top]:
+                wrong.append(f"{m} {e['charger']} look_at: not the five highest chances")
+    return wrong
+
+
+def loaded_until(source: str, sunday: date) -> list[Session]:
+    """The operator's file, read as if it had ended on that Sunday."""
+    whole = PERIODS[source, "dev"]
+    PERIODS[source, "dev"] = (whole[0], sunday)
+    try:
+        return load(source)
+    finally:
+        PERIODS[source, "dev"] = whole
+
+
+def changed(maker: Callable[[list[Session], date], dict[str, Any]], lists: dict[date, dict[str, Any]], given: dict[date, list[Session]]) -> list[str]:
+    """The weeks whose list comes out different from other sessions."""
+    return [str(m) for m, s in given.items() if maker(s, m) != lists[m]]
 
 
 def main() -> None:
@@ -122,7 +174,7 @@ def main() -> None:
     args = parser.parse_args()
     sessions, rows = load(args.source), raw(args.source)
     mondays = sorted({w.monday for w in weeks(args.source, [s.r for s in sessions])})
-    users, failed = {s.user for s in sessions} if args.source == "jiaxing" else set(), 0
+    failed = 0
 
     def say(name: str, bad: list[str], count: str) -> None:
         nonlocal failed
@@ -137,15 +189,19 @@ def main() -> None:
     name, every = "session model" if use_model else "dead share", mondays[LEARN_WEEKS:] if use_model else mondays
     # `make` throws later sessions away itself. Here they are removed, or changed, before it sees them.
     lists = {m: make(args.source, sessions, m, use_model) for m in (every[::3] if use_model else every)} | {m: make(args.source, sessions, m, use_model) for m in drawn}
-    cut = {m: [s for s in sessions if s.r.start < datetime.combine(m + WEEK, datetime.min.time())] for m in drawn}
-    say(f"{name}, nothing from later weeks", [str(m) for m in drawn if make(args.source, cut[m], m, use_model) != lists[m]], f"{len(drawn)} weeks")
-    say(f"{name}, stop reasons stay hidden", [str(m) for m in drawn if make(args.source, swapped, m, use_model) != lists[m]], f"{len(drawn)} weeks")
-    say(f"{name}, repeatable", [str(m) for m in drawn if make(args.source, sessions, m, use_model) != lists[m]], f"{len(drawn)} weeks")
+    maker = lambda s, m: make(args.source, s, m, use_model)
+    say(f"{name}, nothing from later weeks", changed(maker, lists, {m: loaded_until(args.source, m + timedelta(days=6)) for m in drawn}), f"{len(drawn)} weeks")
+    say(f"{name}, stop reasons stay hidden", changed(maker, lists, {m: swapped for m in drawn}), f"{len(drawn)} weeks")
+    say(f"{name}, repeatable", changed(maker, lists, {m: sessions for m in drawn}), f"{len(drawn)} weeks")
     say(f"{name}, every figure is right", [w for made in lists.values() for w in recount(rows, made)], f"{len(lists)} lists, {sum(v['listed'] for v in lists.values())} chargers")
+    if use_model:
+        say(f"{name}, scores and order are right", reranked(args.source, sessions, lists), f"{len(lists)} lists")
     say(f"{name}, right number of chargers", [str(m) for m, v in lists.items() if v["listed"] != max(1, int(v["scored"] * 0.1 + 0.5))], f"{len(lists)} lists")
-    text = {m: json.dumps(v) + page(v) for m, v in lists.items()}
-    words = {m: set("".join(c if c.isalnum() else " " for c in t).split()) for m, t in text.items()}
-    say(f"{name}, no account number", [str(m) for m, w in words.items() if any(len(u) > 4 and u in w for u in users)], f"{len(users)} accounts")
+    # Every account gets a new, unmistakable name. The list must stay the same and show none of them.
+    number: dict[str, int] = {}
+    marked = [replace(s, user=f"ACCT_{number.setdefault(s.user, len(number))}_") for s in sessions]
+    shown = [str(m) for m in drawn if "ACCT_" in json.dumps(made := maker(marked, m)) + page(made)]
+    say(f"{name}, no account number", shown + changed(maker, lists, {m: marked for m in drawn}), f"{len(drawn)} weeks, {len(number)} accounts")
     sys.exit(failed > 0)
 
 
