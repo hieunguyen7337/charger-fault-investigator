@@ -55,3 +55,20 @@ Run on 29 December 2026, commit `2474f0a`, draws 0 to 2.
 The stopped charges of both plugs are counted together, because the fault sits in what the two plugs share. In healthy weeks that share is at most 6 of 18. Nothing else changes.
 **This is tuning.** The plan allowed changes after condition 1 failed and said nothing about condition 2, so this goes beyond it. To be a little fairer, the second version is judged on new random draws (3 to 5) by the same three conditions. If it fails again,
 we stop there and do not try a third.
+
+## Result of the second version: all three conditions hold
+Run on 29 December 2026 (`python -m cfi.real.session_figures --first 3`), without AI and without cost.
+
+| 2022 weeks, draws 3 to 5 | cases | rules before | rules with session figures |
+|---|---|---|---|
+| plug out of service | 42 | 9 | 33 (79%) |
+| card swipe stops the other plug | 42 | 7 | 37 (88%) |
+| the nine other kinds | 369 | 340 | 340 |
+| healthy weeks | 14 | 11 | 10 |
+
+- **The price is one more false alarm:** the week of 7 November 2022. One plug was quiet for 50 hours while 17 cars in a row used the other. Nobody knows whether it was out of order. We count it as healthy because we added nothing.
+- **Seven of the nine missed plug outages were called healthy.** They look like an ordinary quiet spell. A person could not tell either from these records.
+- The healthy weeks are the same 14 in both versions, so condition 1 was not tested afresh.
+- **All of this is practice.** We knew both faults, made figures for them and changed one after a look at the misses. It shows that the repair works on the faults it was made for.
+
+The AI has not been asked. That step needs the owner's yes.
