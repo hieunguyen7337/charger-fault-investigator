@@ -1,10 +1,11 @@
 # Plan for the next weekly test: every charger-week counts
 
 Written on 29 December 2026, before any data for it was chosen or opened. It follows a mistake in the first real-data test, where
-most weeks were left out as unclear (`docs/RESULTS_REAL.md`, "Correction").
+most weeks were left out as unclear (`docs/RESULTS_REAL.md`, "Correction"). A second AI session reviewed the first draft the same day;
+what it changed is listed at the end.
 
 ## Question
-An operator can check a fixed number of chargers each week. The stop reasons are hidden. Does a trained model pick more
+An operator can check one charger in ten each week. The stop reasons are hidden. Does a trained model pick more
 of the failing chargers than a plain ranking does?
 
 ## Status
@@ -16,12 +17,13 @@ run as a test until a new source passes the entry conditions.
 | Jiaxing 2020 and 2021, Jeju DC January 2021 to June 2022 | used for practice or already scored |
 | the chargers another project holds back | closed for that project's own question, and some of their weeks were scored in our first test |
 | Jeju AC, 2022 | not read by us, but another kind of charger. On 2021 AC records the rule did worse than chance, so it needs a plan of its own |
-| Shenzhen (Mendeley c7gg94tmvz) | by its public description: no stop reason or charger number among the columns, a label for battery faults, abnormal data dropped |
+| Shenzhen (Mendeley c7gg94tmvz) | by its public description: no stop reason or charger number among the columns, one label that mixes battery faults with cut-offs for heat, and incomplete or abnormal records removed |
 
 ## Entry conditions, checked on the publisher's description only
-1. Real sessions with a charger number, start, end and energy.
+1. Real sessions at fast (DC) chargers, with a charger number, start, end and energy.
 2. A stop reason or fault flag per session that separates charger faults from normal endings.
-3. At least 20 chargers and 26 weeks, not used by either project before.
+3. At least 20 chargers and 26 weeks, not used by either project before. To be called a test it needs at least 100 chargers and 44 weeks.
+   Anything smaller is called a description from the start, whatever it shows.
 4. A licence that allows this use, and a download that needs no payment and goes round no human check.
 
 If the description says that failed or short sessions were removed, the source is out.
@@ -40,6 +42,7 @@ If the description says that failed or short sessions were removed, the source i
 - **Failing:** at least 20% of the sessions, and at least 3, ended by a charger fault. **Every other week counts as not failing**, also one with some faults.
 - No week is left out for being unclear. The only weeks left out have too few sessions, too few peers, or no stop reason on more than
   10% of their sessions. Each group is counted and reported.
+- A missing reason can itself be a failure. So the result is also shown with those last weeks counted as failing, and as not failing.
 - Sessions that are dropped for a placeholder or a communication error are counted per week, and the result is shown with and without those weeks.
 
 ## Methods, fixed now
@@ -47,21 +50,25 @@ If the description says that failed or short sessions were removed, the source i
 |---|---|
 | **dead share** (the one to beat) | rank chargers by the share of their sessions under 1 kWh or 3 minutes. No training |
 | **every-week model** (the candidate) | gradient boosting, settings and 25 inputs as in `cfi/real/ml.py`, taught on every week and not only the clear ones |
-| rule | the fixed rule of the first test, unchanged. It sets the number of alarms |
+| rule | the fixed rule of the first test, unchanged. It raises its own number of alarms, so it is compared at that number only |
 | two other rankings, clear-week model | as in `cfi/real/ranked.py`, reported for comparison |
 
-- **Same number of alarms.** In each calendar week every method flags as many chargers as the rule does that week, taking its highest scores.
-  Ties go by kind of charger, then charger number. No method needs a later week to decide.
+- **Same number of alarms.** In each calendar week every ranking flags 10% of the chargers scored that week, rounded, and at least one:
+  its highest scores. Ties go by kind of charger, then charger number. No method needs a later week to decide.
+  Ten percent is our assumption of what a crew can check, not a sourced figure. 5%, 20% and the rule's own number are reported too, but do not decide.
 - **Which situation.** At least 26 weeks in the earlier part: the model learns from them, plus Jiaxing 2020 and Jeju 2021 ("same operator, later").
-  Fewer: it learns from Jiaxing 2020 and Jeju 2021 only ("new operator"). The dates decide this, not a score.
+  Fewer: it learns from Jiaxing 2020 and Jeju 2021 only ("new operator"). The dates decide this, not a score. A source needs about
+  44 weeks for the first, because the last 40% are the test.
+- **One fitted model.** It is fitted once, before the test part is read, and its file checksum goes into the addendum. The result is about that model.
 - No language model or agent takes part. That would cost money and needs the owner's yes and an addendum before the data is opened.
 
 ## Main measure
-Share of failing weeks found: every-week model minus dead share, at the same alarms. The 95% interval redraws whole chargers, 2,000 times.
-- **Clear gain:** the whole interval is above zero. **Worth using:** it is clear and the gain is 5 points or more.
+Share of failing weeks found at 10%: every-week model minus dead share. The 95% interval redraws whole chargers and whole calendar weeks
+together, 2,000 times. Redrawing chargers alone gives an interval that is too narrow.
+- **Clear gain:** the whole interval is above zero. Then the model is worth using at that operator, and the size of the gain is stated with it.
 - **Clear loss:** the whole interval is below zero. **Anything else is "no clear difference"**, and then the advice is the plain ranking.
 - One source is one test. With two or more, each is reported alone and the intervals are widened (97.5% for two).
-- Under 100 failing test weeks, or under 20 chargers with one, the result is called a description and not a test.
+- Under 100 failing test weeks, the result is a description and not a test.
 
 ## Also reported, not used to decide
 Alarms that were right; every method against the rule; the same table with possible car faults left out; the share of wrong alarms at chargers
@@ -72,26 +79,37 @@ A small loader for the new source and a `--split test` switch are still to be wr
 The test then runs once. If it crashes before a figure is shown, the fix is recorded and it runs again. After a figure is shown it never does.
 
 ## What practice says to expect
-`uv run --group ml python -m cfi.real.ranked`, practice periods only. These are not results. Figures are the share of failing weeks found.
+`uv run --group ml python -m cfi.real.ranked --refit 25`, practice periods only. These are not results. Share of failing weeks found when 10%
+of the chargers are flagged each week:
 
-| situation | source | failing weeks | rule | dead share | every-week model | model minus dead share, 95% interval |
-|---|---|---|---|---|---|---|
-| new charger, same operator | Jiaxing | 773 | 54.3% | 57.2% | 58.6% | +1.4 points (-2.4 to +5.1) |
-| | Jeju | 120 | 83.3% | 82.5% | 87.5% | +5.0 (-0.9 to +12.1) |
-| new operator | Jiaxing | 773 | 54.3% | 57.2% | 57.1% | -0.1 (-4.3 to +3.8) |
-| | Jeju | 120 | 83.3% | 82.5% | 85.0% | +2.5 (-2.4 to +7.8) |
-| same operator, later | Jiaxing | 399 | 57.9% | 61.7% | 65.9% | +4.3 (-1.5 to +9.7) |
-| | Jeju | 85 | 82.4% | 81.2% | 83.5% | +2.4 (-2.0 to +6.9) |
+| situation | source | failing weeks | dead share | every-week model | model minus dead share, 95% interval |
+|---|---|---|---|---|---|
+| new charger, same operator | Jiaxing | 773 | 31.3% | 30.4% | -0.9 points (-6.5 to +4.6) |
+| | Jeju | 120 | 82.5% | 87.5% | +5.0 (-3.7 to +15.7) |
+| new operator | Jiaxing | 773 | 31.3% | 28.7% | -2.6 (-7.8 to +2.4) |
+| | Jeju | 120 | 82.5% | 85.8% | +3.3 (-5.0 to +12.4) |
+| same operator, later | Jiaxing | 399 | 35.1% | 34.1% | -1.0 (-9.1 to +7.7) |
+| | Jeju | 85 | 81.2% | 84.7% | +3.5 (-4.3 to +14.7) |
 
-- **The plain ranking is a harder test than the rule.** In Jiaxing the model is clearly ahead of the rule for new chargers and later weeks, but in
-  none of the six rows clearly ahead of the ranking. That is why the ranking is the one to beat.
-- **Training may only pay with the operator's own earlier records.** For a new operator in Jiaxing it added nothing.
-- **Size needed.** If a new source varies as Jiaxing does, a real gain of 5 points would be seen four times in five with about 230 chargers
-  (half a year of test weeks). With 90 chargers, "no clear difference" is a likely answer even if there is a gain.
-- The rule's two numbers and the 1 kWh and 3 minute limits were chosen on Jeju 2021, so Jeju flatters both.
+- **We expect "no clear difference".** The model is not clearly ahead of the plain ranking in any of the six rows, and in Jiaxing it is slightly behind.
+- **The number of alarms changes who leads.** At the rule's own number, 24% of the weeks in Jiaxing, the model is 4.3 points ahead there in later
+  weeks (-2.6 to +12.0). At 10% it is not. That is why the number is fixed now. It was fixed after these figures were seen, and it does not favour the model.
+- **The model is fragile.** Taught again 25 times on redrawn chargers, its gain in later Jiaxing weeks ran from -3.3 to 0.0 points.
+- **Only a large source can settle this.** With a source the size of Jiaxing a real gain would have to be about 7 points (new operator) or 12 points
+  (later weeks) to be seen four times in five. More weeks are needed as well as more chargers.
+- In Jiaxing no ranking can find more than 43% of the failing weeks at this number (49% in the later half), because more chargers fail than may be flagged.
+- In "new charger" the model learns from other chargers in the same and later weeks, which an operator could not do, and scores of five models
+  are ranked together. It is shown for practice only and is not a situation in the test.
+- The rule's two numbers and the 1 kWh and 3 minute limits were chosen on Jeju 2021, so Jeju flatters the rule and dead share.
 
 ## Limits that will remain
 - The label is what the operator's system wrote down. No engineer has checked it.
 - In a source like Jeju most alarms are wrong because failing weeks are rare: about 1 in 6 was right in practice.
 - A failing week without short or empty sessions cannot be seen from start, end and energy.
 - The candidate was picked after the first test had been scored, with practice records. That is allowed here only because the data will be new.
+
+## What the review changed
+The first draft (commit `46bc2bd`) let the rule set the number of alarms, asked for a gain of 5 points before calling the model worth using, and redrew
+chargers only. The review showed that the first decides who leads, that the second fails half the time even when the true gain is 5 points, and that
+the third gives too narrow an interval. We checked all three with our own script. It also added fast chargers only, the size needed to be
+called a test, both ways of counting missing reasons, and the frozen model file. It found no leak.

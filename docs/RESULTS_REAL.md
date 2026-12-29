@@ -21,7 +21,7 @@ Points 3 to 5, and the correction, rest on comparisons chosen after the scores w
 | need | choice | why |
 |---|---|---|
 | flag failing chargers | the rule | free, instant, explainable, and nothing clearly beat it, on the 120 cases or on every week |
-| labelled history from the same chargers | not the trained model as built | it was taught on clear weeks only and flags 61% of the unclear ones; training on every week looks better in practice, but is untested |
+| labelled history from the same chargers | not the trained model as built | it was taught on clear weeks only and flags 61% of the unclear ones; taught on every week it was no better in practice than a plain ranking (`docs/EVERY_WEEK_PLAN.md`) |
 | a written reason for a person | one question to a language model, with facts about earlier weeks | about as good as the trained model on these cases, about USD 0.01 each with Sonnet |
 | questions that need looking around in the records | agent with tools | no gain on these simple records, at about USD 0.08 a case; see EPFL below for richer ones |
 
@@ -143,7 +143,8 @@ Another AI session pointed this out on 29 December 2026, after the results were 
 - In Jeju little changes, because most weeks there are clean: at 279 alarms each, 20% are right for both the rule and the model.
 - Some of these "wrong" alarms are at chargers with some faults, but under one session in five. They are not all false in the everyday sense.
 - The test period had been used, so this is a check of a published figure and not a new test. It leaves out 20 Jiaxing and part of the Jeju
-  chargers, which another project keeps closed for a question of its own. The last row is an idea chosen on practice data. It needs a test of its own.
+  chargers, which another project keeps closed for a question of its own. The last row is an idea chosen on practice data. Its lead did not last in
+  practice either: when 10% of the chargers are flagged each week, ranking them by the share of very short or nearly empty sessions finds as many (31.3% against 30.4%).
 - The 120 cases were drawn from clear weeks too. So neither the rule, the agent nor any language model has been scored on unclear cases there.
 
 ## EPFL: real power data with a fault we added

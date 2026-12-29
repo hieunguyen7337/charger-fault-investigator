@@ -100,13 +100,25 @@ def test_every_week_check_compares_at_the_same_number_of_alarms():
     assert everyweek.alarms(raised, sick) == {"alarms": 2, "right": 0.5, "found": 0.5}
 
 
-def test_ranked_methods_raise_the_rules_number_of_alarms_in_each_week():
+def test_rankings_flag_a_fixed_share_in_each_week():
     ranked = pytest.importorskip("cfi.real.ranked", reason="needs the ml dependency group")
     np = pytest.importorskip("numpy")
+    scores, when = np.array([0.1, 0.7, 0.7, 0.9, 0.9, 0.2]), [1, 1, 1, 2, 2, 2]
+    flags = ranked.flag(scores, when, 0.1)
+    assert flags.tolist() == [False, True, False, True, False, False]  # at least one a week, and ties go to the first
+    assert ranked.flag(np.arange(25.0), [1] * 25, 0.1).sum() == 3  # 2.5 is rounded up
     ruled = np.array([True, False, False, False, False, False])
-    flags = ranked.flag(np.array([0.1, 0.7, 0.7, 0.9, 0.9, 0.9]), ruled, [1, 1, 1, 2, 2, 2])
-    assert flags.tolist() == [False, True, False, False, False, False]  # ties go to the first, and week 2 has no alarm
+    assert ranked.flag(scores, when, ruled).tolist() == [False, True, False, False, False, False]  # none where the rule had none
     sick = np.array([False, True, True, False, False, False])
-    assert ranked.gain(flags, ruled, sick, list("aabccc"), 50)["gain"] == 0.5
-    same = ranked.gain(flags, flags, sick, list("aabccc"), 50)
-    assert same == {"gain": 0.0, "low": 0.0, "high": 0.0}
+    assert ranked.gain(flags, ruled, sick, list("aabccc"), when, 50)["gain"] == 0.5
+    same = ranked.gain(flags, flags, sick, list("aabccc"), when, 50)
+    assert set(same.values()) == {0.0}
+
+
+def test_interval_redraws_weeks_as_well_as_chargers():
+    ranked = pytest.importorskip("cfi.real.ranked", reason="needs the ml dependency group")
+    np = pytest.importorskip("numpy")
+    # Every charger fails every week. The method finds all of week 1 and none of week 2, so only the weeks matter.
+    when = [1, 2] * 10
+    out = ranked.gain(np.array([w == 1 for w in when]), np.zeros(20, bool), np.ones(20, bool), [str(i // 2) for i in range(20)], when, 400)
+    assert out["gain"] == 0.5 and out["sd_chargers"] == 0.0 and (out["low"], out["high"]) == (0.0, 1.0)
