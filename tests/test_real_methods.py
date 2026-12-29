@@ -89,3 +89,12 @@ def test_give_away_check_sees_a_separating_number_and_not_noise():
     assert good == (5.0, True) and leaks.balanced([5.5, 9.0], [0.0, 4.0], good) == 1.0
     assert leaks.cut([1.0], [5.0])[1] is False  # lower means failing
     assert leaks.balanced([1.0, 9.0], [1.0, 9.0], good) == 0.5
+
+
+def test_every_week_check_compares_at_the_same_number_of_alarms():
+    everyweek = pytest.importorskip("cfi.real.everyweek", reason="needs the ml dependency group")
+    np = pytest.importorskip("numpy")
+    sick = np.array([True, False, True, False])
+    raised = everyweek.top(np.array([0.9, 0.8, 0.1, 0.8]), 2)
+    assert raised.tolist() == [True, True, False, False]
+    assert everyweek.alarms(raised, sick) == {"alarms": 2, "right": 0.5, "found": 0.5}

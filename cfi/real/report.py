@@ -58,7 +58,7 @@ def tables(main: dict[str, Any], more: dict[str, Any]) -> str:
     out.append(table(["method", "kind", "correct", "95% interval", *(NAMES[n] for n in more["sets"]), "faults found",
                       "healthy cleared", "against the rule", "p", "p, corrected"], rows))
 
-    out.append("### Every labelled charger-week, at the real rate of failing weeks")
+    out.append("### Every labelled charger-week (unclear weeks left out)")
     rows = [[NAMES[n], who, f"{r['found']}/{r['failing']} = {100 * r['sensitivity']:.0f}%",
              f"{r['false_alarms']}/{r['healthy']} = {100 * (1 - r['specificity']):.1f}%", f"{100 * r['alarms_right']:.0f}%",
              f"{r['auc']:.3f}" if r.get("auc") else ""]

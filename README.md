@@ -74,7 +74,9 @@ Each case is one charger's week next to five others, with the operator's stop re
 | Sonnet, asked once, without the facts | 86/120 = 71.7% | 63 to 79 |
 
 **The main test, rule against agent, shows no clear difference** (p = 0.26). After correcting for the number of comparisons, no other method
-clearly beat the rule on these cases either. On all 929 labelled weeks from Jiaxing, the trained model found 92% of failing weeks and the rule 64%.
+clearly beat the rule on these cases either. On the 929 clear weeks from Jiaxing the trained model found
+92% of failing weeks and the rule 64%. **That lead is gone when the unclear weeks are included**: at the same number of alarms, 41% of the model's
+were right and 42% of the rule's.
 
 The label is the operator's stop reason, not an engineer's finding, and unclear weeks were left out. The test covers later dates at mostly
 the same chargers, so it says little about new ones. All 17 methods, limits, sources and what
@@ -98,6 +100,8 @@ brief before the next one started. The checks found real problems:
 - **A tool description was incomplete.** It did not name its grouping options, so 12 tool calls were refused in a trial. Naming them fixed it.
 - **Our own scoring favoured the agent.** Repeated citations counted as wrong, which made the rules look worse on evidence. Found and corrected
   after the result was written up, with the first figure left in `docs/RESULTS_TEST.md`.
+- **We tested on the easy weeks.** Three of four Jiaxing weeks are neither clearly failing nor clean, and were left out. A review showed that the trained
+  model's lead disappears when they are put back. The advice to use it was withdrawn.
 - **A perfect score that was not real.** The rules got 88/88 on the cases they were tuned on, and 55/66 on new ones.
 
 The model, settings and statistical test were written down, and the code frozen, before the test cases were built (`docs/TEST_PLAN.md`).
