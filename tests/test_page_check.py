@@ -5,6 +5,7 @@ import pytest
 
 pytest.importorskip("numpy")
 from cfi.real import page_check as pc  # noqa: E402
+from cfi.real import unforeseen  # noqa: E402
 from tests.test_station import HABIT, MON, week  # noqa: E402
 
 HALF = pc.Kind(lambda monday, rng: {"onset": monday + timedelta(days=2)},
@@ -62,3 +63,16 @@ def test_nothing_is_scored_before_every_page_is_asked(tmp_path, monkeypatch):
     monkeypatch.setattr(pc, "ROOT", tmp_path)
     with pytest.raises(SystemExit, match="not asked"):
         pc.score(cases(lambda w, k: True, lambda w, k: True))
+
+
+@pytest.mark.parametrize("name", unforeseen.KINDS)
+def test_the_new_faults_keep_the_rules(name):
+    """Cars overlap here, so that one plug can disturb the other. `new_case` itself checks that nothing changes before the start."""
+    base = sorted((replace(m, at=m.at - timedelta(minutes=225) * (m.plug == 2)) for m in week()), key=lambda m: (m.at, m.plug))
+    new, old = pc.new_case(name, unforeseen.KINDS[name], MON, base, HABIT), {(m.at, m.plug): m for m in base}
+    assert new == pc.new_case(name, unforeseen.KINDS[name], MON, base, HABIT) and new != base
+    assert all(m.kw <= old[m.at, m.plug].kw and m.asked_kw == old[m.at, m.plug].asked_kw and m.session == old[m.at, m.plug].session for m in new)
+
+
+def test_there_are_four_new_kinds_and_none_is_old():
+    assert len(unforeseen.KINDS) == 4 and not {*unforeseen.KINDS} & {*pc.FAULTS, "outlet_limited", "sharing_stuck", "dropouts"}
