@@ -46,3 +46,16 @@ Fingerprints (SHA-256): Jeju `352bef50da1436dd9c82f580eb0f9f6bb1bd601b1b020ce16c
 | boosting | Jeju | 83% (9.6%) | 93% (8.8%) | 69% (34.6%) |
 
 Every method does worse on borderline weeks. That can be the label or the smaller number of failed sessions; these records cannot tell which.
+
+## Sources looked at for more networks, 30 December 2026
+Descriptions only; no records were opened. Two AI sessions searched, and only the first two rows were checked again on the publisher's page.
+
+| source | verdict |
+|---|---|
+| ChargePlace Scotland | best fit: sessions and separate fault tickets, see `docs/SCOTLAND_PLAN.md` |
+| [SFU-EVP](https://doi.org/10.7910/DVN/UV7XCY), Canada, CC BY 4.0, 26 MB | sessions with separate alarm and anomaly files, but only four slow (AC) stations. At most a small side check, with a plan first |
+| [ACN-Data](https://ev.caltech.edu/dataset), United States | slow chargers with the current allowed and the current drawn; no fault labels; its own site needs registration |
+| EV WATTS, United States | whether the public files hold the stop code is still not confirmed |
+
+**Nothing found replaces the Swiss station:** no other public set with a fast charger's power each minute, what the car asked for, and faults. So naming a cause stays tied to one station, with faults we add.
+The search was not complete: IEEE DataPort and some portals could not be read, and Korean and Japanese portals were hardly covered.
