@@ -103,3 +103,9 @@ A second AI session tried to break the first draft (commit `fb5e2d2`), with 2022
 ## Look back, after the freeze (step 2)
 Rules made for this station: 29 of the 31 old cases right with the labels of that test (15 of 15 lost modules, 14 of 16 healthy). The agent had 31 and the simulator's rules 20.
 With all six labels to choose from the rules get 24: 3 lost modules and 4 healthy weeks are called `other_fault`. Nothing was changed afterwards.
+
+## Practice with the agent (step 3): what was fixed on the way
+- `cfi/real/station_agent.py` holds the 70 cases, the prompt and the scoring. They were committed (`44ab33f`) before any answer.
+- **The cost estimate was wrong.** The first four cases cost USD 0.27 each and not 0.12, because the agent looks things up twice as often. All 70 would cost about USD 19, and the check about USD 45.
+- The rules get 61 of the 70, so the agent needs 66. Written before any of its answers was looked at: **we stop at its fifth wrong answer**, because it can then no longer reach 66, or when the
+  approved USD 8 is nearly spent.

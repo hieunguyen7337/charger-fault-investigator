@@ -33,3 +33,11 @@ def test_a_case_does_not_say_what_was_added(tmp_path):
         text = "\n".join(db.iterdump()).lower()
         db.close()
         assert not [w for w in words if w in text], t["kind"]
+
+
+def test_it_stops_at_the_limit_or_when_the_outcome_is_settled():
+    paid = [{"cost_usd": 0.3}] * 10
+    assert sa.stop_reason(paid, 4, 61, 70, 8, 4) is None
+    assert "cannot" in sa.stop_reason(paid, 5, 61, 70, 8, 4)
+    assert "limit" in sa.stop_reason(paid * 2 + paid[:3], 0, 61, 70, 8, 4)
+    assert "limit" in sa.stop_reason([], 0, 61, 70, 0, 4)

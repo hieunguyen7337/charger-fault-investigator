@@ -1,7 +1,7 @@
 """The agent's practice run on the EPFL station, 2022 weeks only. Step 3 of docs/STATION_PLAN.md.
 
     python -m cfi.real.station_agent build              70 cases, and the station rules' answer to each
-    python -m cfi.real.station_agent agent --limit 4    asks the agent; costs money
+    python -m cfi.real.station_agent agent --budget 8   asks the agent; costs money (USD at list price)
     python -m cfi.real.station_agent score
 """
 from __future__ import annotations
@@ -111,6 +111,30 @@ def rules_answer(weeks: Weeks, habit: Habits, truths: list[dict[str, Any]], made
     return out
 
 
+def stop_reason(results: list[dict[str, Any]], wrong: int, rules_right: int, cases: int, budget: float, batch: int) -> str | None:
+    """Why not to ask about the next batch. Once the agent cannot be AHEAD any more, further answers change nothing."""
+    spent, dearest = sum(r.get("cost_usd") or 0 for r in results), max((r.get("cost_usd") or 0 for r in results), default=0.35)
+    if cases - wrong < rules_right + AHEAD:
+        return f"{wrong} wrong: the agent cannot be {AHEAD} ahead any more"
+    if spent + batch * max(dearest, 0.35) > budget:
+        return f"USD {spent:.2f} spent: the next batch could pass the limit of {budget:g}"
+    return None
+
+
+def ask(budget: float, batch: int, keep_config: bool) -> None:
+    """In the order of the case ids, which are hashes, so the order says nothing about the kinds."""
+    truths = sorted(load_truth(truth_path(NAME, SPLIT)), key=lambda t: t["case_id"])
+    root = run_dir("agent", NAME, SPLIT)
+    for limit in range(batch, len(truths) + batch, batch):
+        report, results = score(), [r for t in truths if (r := read_json(root / t["case_id"] / "result.json"))]
+        if why := stop_reason(results, report["agent_wrong"], report["right"]["rule"], len(truths), budget, batch):
+            print("stopped:", why)
+            return
+        run_split(folder(NAME, SPLIT), root, DEFAULT_COMMAND, batch, limit, model="claude-sonnet-5-6", keep_config=keep_config,
+                  prompt=PROMPT, labels=LABELS)
+    print("every case asked")
+
+
 def score() -> dict[str, Any]:
     truths = load_truth(truth_path(NAME, SPLIT))
     given = {who: answers(who, NAME, SPLIT, truths) for who in ("rule", "agent")}
@@ -122,9 +146,11 @@ def score() -> dict[str, Any]:
     b = sum(right["rule"][c] and not right["agent"][c] for c in right["rule"])
     root = run_dir("agent", NAME, SPLIT)
     results = [r for t in truths if (r := read_json(root / t["case_id"] / "result.json"))]
+    # An error is not an answer: it may be asked again, twice at most. Everything else that is not right is wrong.
+    wrong = sum(r["status"] != "error" and not right["agent"][r["case_id"]] for r in results)
     return {"cases": len(truths), "right": {w: sum(r.values()) for w, r in right.items()},
             "false_alarms": {w: sum(g[t["case_id"]] != "no_fault" for t in truths if t["cause"] == "no_fault") for w, g in given.items()},
-            "agent_only": a, "rules_only": b, "p": mcnemar(a, b), "go_on": a - b >= AHEAD, "kinds": {k: dict(v) for k, v in rows.items()},
+            "agent_only": a, "rules_only": b, "p": mcnemar(a, b), "go_on": a - b >= AHEAD, "asked": len(results), "agent_wrong": wrong, "kinds": {k: dict(v) for k, v in rows.items()},
             "status": dict(Counter(r["status"] for r in results)), "cost_usd": round(sum(r.get("cost_usd") or 0 for r in results), 2),
             "answers": [{**{k: t[k] for k in ("case_id", "kind", "monday")}, **{w: g[t["case_id"]] for w, g in given.items()}} for t in truths]}
 
@@ -132,9 +158,9 @@ def score() -> dict[str, Any]:
 def main() -> None:
     parser = argparse.ArgumentParser(prog="python -m cfi.real.station_agent")
     parser.add_argument("command", choices=("build", "agent", "score"))
-    parser.add_argument("--limit", type=int)
-    parser.add_argument("--jobs", type=int, default=3)
-    parser.add_argument("--retry-errors", action="store_true")
+    parser.add_argument("--budget", type=float, default=0, help="most to spend in all, USD at list price, earlier runs included")
+    parser.add_argument("--jobs", type=int, default=4)
+    parser.add_argument("--keep-config", action="store_true", help="use your own claude config folder, if your sign-in is stored there")
     args = parser.parse_args()
     if args.command == "build":
         everything = [m for m in load() if m.at.year == YEARS["dev"]]
@@ -150,8 +176,7 @@ def main() -> None:
         path.write_text("".join(json.dumps(t) + "\n" for t in sorted(truths, key=lambda t: t["case_id"])), encoding="utf-8")
         print(len(truths), "cases:", dict(Counter(t["kind"] for t in truths)), "not the first choice:", sum(not t["first_choice"] for t in truths))
     elif args.command == "agent":
-        run_split(folder(NAME, SPLIT), run_dir("agent", NAME, SPLIT), DEFAULT_COMMAND, args.jobs, args.limit, model="claude-sonnet-5-6",
-                  retry_errors=args.retry_errors, prompt=PROMPT, labels=LABELS)
+        ask(args.budget, args.jobs, args.keep_config)
     else:
         report = score()
         write_json(run_dir("agent", NAME, SPLIT).with_suffix(".json"), report)
