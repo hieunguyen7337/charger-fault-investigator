@@ -86,6 +86,12 @@ went wrong: `docs/RESULTS_REAL.md`. The records are not in this repository; the 
     uv run --group ml python -m cfi.real.ml                  # trained models, practice periods only
     uv run python -m cfi.real.leaks                          # does any single number give the answer away?
 
+From those records the project also makes a weekly repair list: the one charger in ten most worth a visit, with the figures behind each
+choice. It never names a cause, because start, end and energy cannot show one. The plan, the checks it passed and the test still to run
+are in `docs/REPAIR_LIST_PLAN.md`.
+
+    uv run --group ml python -m cfi.real.repair --source jiaxing --week 2020-10-12
+
 ## Live charger (virtual so far)
 `cfi/live` lets the AI read one connected charger over OCPP 2.0.1: status, variables and log. It can propose a restart or taking the charger
 out of service, but nothing is sent until a person says yes. Only a virtual charger has been connected. See `docs/LIVE.md`.

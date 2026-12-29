@@ -5,8 +5,9 @@ and a check of whether the agent makes it better. `docs/EVERY_WEEK_PLAN.md` stay
 
 ## What the list is
 Each Monday an operator gets the chargers most worth a visit from the week before, one in ten of those scored, with the reasons from the records.
-- **Who is on it.** The session model ranks the chargers if the operator has at least 26 earlier weeks with stop reasons. Otherwise dead share does:
-  the share of sessions under 1 kWh or 3 minutes. The page always says which of the two was used.
+- **Who is on it.** By default the chargers with the highest dead share: the share of sessions under 1 kWh or 3 minutes. An operator with at least
+  26 earlier weeks of its own stop reasons can choose the session model instead. It looked better in Jiaxing and no better in Jeju, and neither is proven.
+  The page always says which of the two was used.
 - **Why it is on it.** Plain figures for each charger, next to the other chargers that week and to its own four weeks before.
 - **What it never says.** Which part is broken. Start, end and energy cannot show that.
 
@@ -30,13 +31,18 @@ Every line must pass. One failure means the list is not finished.
 | no private data | no account number in any output, only counts of customers |
 | repeatable | the same input gives the same list twice |
 
+**Result, 29 December 2026: every check passes** (`python -m cfi.real.repair_check --source jiaxing` or `jeju`, and again with `--model`). 121 lists with
+1,189 chargers were counted again. The first three checks ran on 4 weeks each. The recount first disagreed in Jeju. The list was right: the recount had let in
+chargers for buses and units with several plugs, which this project leaves out. Two things it does not cover: the model's score itself is not
+worked out a second way, and Jeju sessions that ended with a communication error were removed beforehand, by their reason.
+
 ## Part B: does the agent add anything? Paid runs, only after the owner's yes
 
 **Question.** The agent gets the same shortlist, scores and evidence as the list. Does it put the failing chargers higher than the model's own order does?
 
 This is fairer than the first test. There the agent saw less than the trained model did, and only start, end and energy of six chargers.
 
-**Records.** Jiaxing 2020 only: 72 chargers, 47 calendar weeks. Jeju is left out because there is nothing to gain: 17.2% of the alarms are right there at 10%,
+**Records.** Jiaxing 2020 only: 72 chargers, 47 calendar weeks. Jeju is left out because there is nothing to gain: in the later weeks 17.2% of the alarms are right there at 10%,
 and a perfect choice from a shortlist twice as long would reach 19.6%.
 - **First 7 weeks: practice.** The prompt and tools may be changed here as often as needed.
 - **Other 40 weeks: the check.** Run once, after the prompt, tools and code are committed and tagged `repair-list-freeze`.
