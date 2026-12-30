@@ -1,6 +1,7 @@
 # Plan: a third network with labels that do not come from the sessions
 
-Written on 30 December 2026. **No record has been downloaded or opened.** Only the publisher's pages, file names and file sizes were read.
+Written on 30 December 2026, before any record was downloaded or opened. Until then only the publisher's pages, file names and file sizes had been read.
+**The practice part was downloaded later that day, after the owner's yes.** What was added then is in "First look and repair rules". Nothing above that section changed because of it.
 
 ## Why this source
 In Jeju and Jiaxing the label is the stop reason of the same sessions the methods look at. ChargePlace Scotland publishes sessions and, separately, the tickets its team opened for each charge point.
@@ -55,3 +56,30 @@ No AI is asked without the owner's yes.
 ## What this cannot show
 - Drivers report faults, so a broken charger nobody visits gets no ticket, and a busy one gets more. A method may partly find busy chargers. Results are therefore also given by number of sessions.
 - Repairs are arranged by over 400 owners. The records may not say what was wrong in the end.
+
+## First look and repair rules, written after counting and before gates 5, 6 and 8 or any method
+70 files, 291 MB, read by one adapter (`python -m cfi.real.scotland`) into two tables: 3,869,659 sessions and 48,753 tickets. The adapter dropped five session rows
+of the September 2024 file that are dated later, without showing them. October 2022 has no ticket file, and September 2024 no charge point report.
+
+**What the counts showed**
+- Gate 1 holds: of 10,078 tickets with a fault as their cause, 65 (0.6%) name a charge point without sessions.
+- Gate 3 holds: 7.6% to 10.1% of each month's sessions are under 1 kWh.
+- **Gate 4 fails as written.** December 2022, March 2023 and February 2024 each lack three days or more, the end of October 2022 is missing too, and in two weeks (6 March and 5 June 2023) about twice the usual number of sessions is listed.
+- **Gate 7 fails as written.** Lost-contact tickets are missing from June to November 2023 and in February and March 2024. In February 2024 the plain "CPS Fault" jumps from 21 to 189, so lost contact was probably booked there.
+- Three of four tickets are "Remote charge": staff started a session for a driver. That is help and not a fault.
+
+**Repair rules**
+1. Rows that are the same in charger, connector, start, energy and length count once.
+2. A day is odd if it has under a quarter, or over 1.6 times, the middle of the days around it (ten before, ten after). **A week with an odd day is left out for every charger**, as a case and as an earlier week.
+   A charger's four earlier weeks are its last four usable ones, at most eight weeks back.
+3. Causes, in the publisher's words, are put in three groups:
+   - **machine fault:** connector broken, power supply, no current, screen, card reader;
+   - **borderline:** plain "CPS Fault", lost contact, stuck cable, emergency stop pushed, reboot, no cause given. The publisher does not class a "communication transmission error" as a fault, because the charge point may still give power
+     ([FOI 202500480850](https://www.gov.scot/publications/foi-202500480850/)). A person pushes the emergency stop, and a cable can be stuck because of the car;
+   - **not a fault:** remote charge, card request, complaint, and the rest.
+4. A charger is rapid if at least one in five of its sessions is on a rapid, ultra-rapid, CCS or CHAdeMO connector, over all months that give the type.
+5. Weeks run from Monday to Sunday. The first case week starts on 7 November 2022, when tickets and earlier weeks are both there.
+
+**How gate 6 is measured.** For each rapid charger's week with a machine fault ticket: sessions that week divided by its usual week, minus the same figure for the five chargers with the most similar usual week. Those five are rapid,
+are in the same week, and have no machine fault or borderline ticket in that week or the four before. The same is done for the share of nearly empty sessions (under 1 kWh or 3 minutes) and the longest quiet spell.
+95% intervals redraw whole chargers. **Tickets leave a trace if the interval for sessions lies wholly below zero.** Weeks with only a remote charge ticket are shown next to it, because any call means that somebody was at the charger.
