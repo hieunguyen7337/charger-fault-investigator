@@ -3,7 +3,7 @@
 Uptime figures count an EV charger as fine when it reports "Available", even if drivers get half power or their sessions fail early.
 This project asks: can an AI agent, reading only the messages a charger sends over OCPP 2.0.1, find the cause, and how often is it right?
 
-There are two tests, kept apart:
+A two-page overview is in `docs/PROJECT_SUMMARY.md`. There are two tests, kept apart:
 - **Simulated faults.** Ten causes, where the answer is known exactly. The fault signatures are our assumptions about how such faults look.
 - **Recorded sessions from real chargers.** Public data from Korea, China and Switzerland. The question is simpler: was this charger failing that week?
 
@@ -103,6 +103,9 @@ two faults in which charging is missing and not power, because the page held no 
 With such figures added, the rules catch 79% and 88% of those two in practice, for one more false alarm in 14 healthy weeks. An AI given the same
 figures got 63 of 70 practice cases right and those rules 60, again no clear difference. That shows the repair works on faults we now know, not on
 unexpected ones: `docs/SESSION_FIGURES_PLAN.md`.
+
+In practice, limits fixed on the Korean network worked on the Chinese one and the other way round, for the rule and for one small decision tree. No trained
+model clearly beat the rule there: `docs/CARRY_OVER_PLAN.md`. A larger graded practice set is described in `docs/EVAL_SET.md`.
 
 ## Live charger (virtual so far)
 `cfi/live` lets the AI read one connected charger over OCPP 2.0.1: status, variables and log. It can propose a restart or taking the charger
