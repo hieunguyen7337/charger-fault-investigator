@@ -3,6 +3,7 @@ name = "charger-fault-investigator"
 version = "0.1.0"
 description = "Finds the cause of EV charger faults that uptime figures miss, from OCPP 2.0.1 messages, and scores how often it is right."
 requires-python = ">=3.12"
+license = "MIT"
 dependencies = ["ocpp==2.2.0", "mcp==2.4.1", "websockets>=13"]
 
 [dependency-groups]

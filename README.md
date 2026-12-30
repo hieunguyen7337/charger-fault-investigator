@@ -132,3 +132,7 @@ The model, settings and statistical test were written down, and the code frozen,
 - The tools used in the tests are read-only apart from submitting a diagnosis. Only `cfi/live` can change a charger, one approved action at a time.
 - It does not handle more than one fault at a station.
 - It does not name the cause of a fault in real records. They hold too little to check such an answer.
+
+## Licence
+The code and documents are under the MIT licence, see `LICENSE`. The charging records are not in this repository and keep their publishers' own terms;
+each source is named in the documents.
