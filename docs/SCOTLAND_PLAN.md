@@ -83,3 +83,33 @@ of the September 2024 file that are dated later, without showing them. October 2
 **How gate 6 is measured.** For each rapid charger's week with a machine fault ticket: sessions that week divided by its usual week, minus the same figure for the five chargers with the most similar usual week. Those five are rapid,
 are in the same week, and have no machine fault or borderline ticket in that week or the four before. The same is done for the share of nearly empty sessions (under 1 kWh or 3 minutes) and the longest quiet spell.
 95% intervals redraw whole chargers. **Tickets leave a trace if the interval for sessions lies wholly below zero.** Weeks with only a remote charge ticket are shown next to it, because any call means that somebody was at the charger.
+
+## Outcome of the quality gates, run once on 30 December 2026 (commit `589b17d`, `python -m cfi.real.scotland_gates`)
+| gate | outcome |
+|---|---|
+| 1 names match | **holds**, 99.4% |
+| 2 machine faults can be told apart | **holds**, every ticket has a cause in the publisher's words except 1,253 without one |
+| 3 failed sessions still in | **holds**, 7.6% to 10.1% under 1 kWh in every month |
+| 4 usable times | failed as written, **repaired** by leaving out ten weeks and 32,346 repeated rows; 94 weeks remain |
+| 5 enough of them | **holds**, 611 rapid chargers, 34,443 charger-weeks, 1,859 of them with a machine fault ticket at 446 chargers |
+| 6 tickets leave a trace | **not met as written**, see below |
+| 7 recording stays the same | **fails**: lost contact is booked differently in eight months. Machine faults do not depend on it, borderline weeks do |
+| 8 hand check of 50 | done by an AI session, not by an engineer. No cause had to move to another group. By eye, about 8 of the 50 weeks look clearly disturbed |
+
+Against five similar chargers in the same week, 95% intervals in brackets:
+
+| weeks with | sessions, against usual | share nearly empty | longest quiet spell |
+|---|---|---|---|
+| a machine fault ticket (1,859) | -1.2 points (-3.7 to +1.2) | **+6.1 points (+4.7 to +7.6)** | +3.4 hours (+1.9 to +5.1) |
+| a borderline ticket only (1,212) | -12.7 points (-15.4 to -10.0) | +2.1 points (+1.2 to +3.2) | +18.2 hours (+15.3 to +21.1) |
+| only a remote charge (7,932) | +6.3 points (+5.4 to +7.1) | +0.7 points (+0.4 to +1.1) | -2.5 hours (-2.9 to -2.1) |
+
+- **A machine fault ticket does not mean that the charger was out of use.** 91% of these chargers still had at least half their usual sessions. A likely reason, not tested: a rapid charger has several plugs, and the ticket is often about one.
+- **There is a trace, but in another figure than the plan named.** Nearly empty sessions are clearly more common. That is what the rule from Jeju looks at. Quoting this without the missed condition would be wrong.
+- **The label is weak for the question "was this charger failing?"** 30% of the machine fault weeks have at least 10% nearly empty sessions, and so do 12% of the weeks without any ticket (looked up afterwards).
+  A method that looks at that figure alone can find only a small part, whoever builds it.
+- Lost contact goes with the largest drop in sessions (-26 points). The publisher's own definition does not call that a fault. A charger that has lost contact may also charge without its sessions being recorded, so the drop may lie in the records and not at the charger.
+- 457 machine fault weeks fall out because the charger had too few sessions before, 41 because it had none, 256 because of odd or early weeks.
+
+**What follows.** The source is kept as a second, weak kind of label, and not as a better answer key. No method has been scored on it and the closed part is untouched.
+Before any method runs, an addendum has to say what is being found: a ticket, or a charger that drivers cannot use. Those are different questions here.

@@ -61,11 +61,11 @@ Pick two or three.
 - That uptime "found the cause" 6 times. It only called the 6 healthy cases healthy.
 - That the code or the rules were written by hand. AI coding agents wrote it; the direction and the decisions were the owner's.
 - That it is used by any company, or that an engineer has checked the fault descriptions. Neither is the case.
-- Anything about a third network in Scotland beyond "planned". No method has been run on it.
+- Any score from the third network, ChargePlace Scotland. Two years of its sessions and fault tickets were loaded and checked (3.87 million sessions, 48,753 tickets), but no method has been run on them.
 
 ## Questions to be ready for
 1. **What is OCPP?** The common language between a charger and the system that manages it. Version 2.0.1 is used here.
 2. **What is an MCP server?** A small program that offers an AI a fixed set of tools. Here it means the agent can look things up but cannot change the records.
 3. **Why use an AI if a rule is as good?** For finding failing chargers in these records, use the rule: it is free, instant and easy to explain. An AI may help where someone needs a written reason or where no rule exists, but these tests do not show a clear gain there either.
 4. **How do you know the AI's code is right?** See the checks above, and name one mistake that they caught.
-5. **What would you do next?** Test on a network whose fault tickets are recorded separately from the sessions, and have an engineer check the fault descriptions.
+5. **What would you do next?** Have an engineer check the fault descriptions, and settle what a method should find on a third network. There, a fault ticket often does not mean that the charger was out of use (`docs/SCOTLAND_PLAN.md`).
